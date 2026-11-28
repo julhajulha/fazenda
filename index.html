@@ -734,7 +734,7 @@ $("ev-box").addEventListener("submit",async e=>{e.preventDefault();const f=e.tar
   catch(err){toast(/Aba não permitida|Operação desconhecida/.test(err.message||"")?"Falta atualizar o código no Apps Script.":erroTxt(err));f.querySelector("button").disabled=false}});
 
 /* ---------- Galerias de fotos ---------- */
-const GALS=[["1ybEhr30OvnIJOcma5_qsNHLPivazYik7","Áreas","Os espaços da fazenda","capa-areas.jpg?v=2"],["1nk6qGPVGv19FMRWql_Q4IJlPE7IZxzWd","Divulgação hóspedes","Fotos pra mandar pra quem vai se hospedar","capa-hospedes.jpg"],["1gjt4xWyTmOjLbTh98GC7gg2sDufi95uG","Divulgação","Fotos de divulgação da fazenda","capa-divulgacao.jpg"]];
+const GALS=[["1ybEhr30OvnIJOcma5_qsNHLPivazYik7","Áreas","Os espaços da fazenda","capa-areas.jpg?v=3"],["1nk6qGPVGv19FMRWql_Q4IJlPE7IZxzWd","Divulgação hóspedes","Fotos pra mandar pra quem vai se hospedar","capa-hospedes.jpg"],["1gjt4xWyTmOjLbTh98GC7gg2sDufi95uG","Divulgação","Fotos de divulgação da fazenda","capa-divulgacao.jpg"]];
 const miniC=new Map(),grandeC=new Map();let galPilha=[],galAtual=null,galSel=null,gvI=0;
 function abrirGalerias(){galPilha=[];galAtual=null;galSel=null;$("gsel").hidden=true;
   $("gal-box").innerHTML=`<h2 class="subtit">Fotos da estrutura</h2><div class="mats">${GALS.map(([id,n,d,i])=>`<button class="matc galc" data-gal="${id}" data-nome="${esc(n)}"><img class="gcapa" src="${i}" alt="" loading="eager"><b>${esc(n)}</b><span>${esc(d)}</span><em>Abrir galeria ›</em></button>`).join("")}</div>`}
