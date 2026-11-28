@@ -347,6 +347,12 @@ body[data-mod=eve] main{--ink:#fff;--mute:rgb(255 255 255 / .8);--line:rgb(255 2
 .gv-seta{position:absolute;top:50%;transform:translateY(-50%);background:rgb(255 255 255 / .15);border:0;color:#fff;font-size:34px;width:48px;height:64px;border-radius:12px}#gv-ant{left:8px}#gv-prox{right:8px}
 .gv-bt{display:flex;gap:10px;justify-content:center;padding:12px 14px calc(14px + env(safe-area-inset-bottom))}.gv-bt .btn{flex:1;max-width:240px;min-height:48px}
 .gsel{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;background:#1d3a2c;color:#fff;border-radius:16px;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 6px 20px rgb(0 0 0 / .3)}.gsel[hidden]{display:none}.gsel span{flex:1;font-weight:700}
+.hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:10px;align-items:start}
+.hcard{background:#fff;color:#111;border:1px solid #e3e6e2;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}.hcard.alerta{border-color:#d9a92a;background:#fffaf0}
+.ht{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.ht b{font-size:17px;line-height:1.25}.hsub{margin:0;font-size:14px;color:#5f6661}
+.hm{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#5f6661}.hm b{color:#111}.hm .deve{color:#a3312a;font-weight:700}.hm .sobra{color:#7a5c12;font-weight:700}.hm .ok{color:#2e6b45;font-weight:700}
+.hcard .ghost{align-self:flex-start;padding:0;margin-top:2px}.hcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,46%),1fr));gap:8px;margin-top:6px}
+.hc{display:flex;flex-direction:column;gap:3px;margin:0;font-size:12px;color:#5f6661}.hc input{width:100%;min-height:40px}.hc-nova{margin-bottom:12px}
 .breve{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:40px 24px;text-align:center;color:var(--mute)}
 .breve h2{color:var(--ink);margin-bottom:8px}
 @media(max-width:860px){.caixa{grid-template-columns:minmax(0,1fr)}.comanda{position:static}}
@@ -898,17 +904,46 @@ async function verAba(box,id,aba,titulo,url){
   const ehES=id===CONSOLIDADO&&aba==="ENTRADAS E SAIDAS";
   box.innerHTML=`<div class="vtopo"><h2>${esc(titulo||aba)}</h2><div class="row" style="margin:0">${ehES?'<button class="btn ok" data-lancar="1">+ Lançar</button>':""}<button class="btn" data-recarrega="1" aria-label="Atualizar">↻</button>${url?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="${esc(url)}">Abrir planilha</a>`:""}</div></div><div class="msg" role="status"></div><form class="cform" data-lform hidden></form><div class="vcorpo"><p class="vazio">Carregando…</p></div>`;
   const corpo=box.querySelector(".vcorpo"),msgb=box.querySelector(".msg");let dados=null;
-  const carregar=async()=>{try{const r=await mcp.callTool(SRV,"fin_aba",{id,aba},{cache:false});dados=r.payload;(ehES?telaES:/^MAPA IMPRESS/i.test(aba)?telaMapa:telaApp)(corpo,dados)}catch(e){corpo.innerHTML=`<p class="vazio">${esc(/Operação desconhecida/.test(e.message||"")?"Falta atualizar o código no Apps Script para ler o financeiro.":erroTxt(e))}</p>`}};
+  const carregar=async()=>{try{const r=await mcp.callTool(SRV,"fin_aba",{id,aba},{cache:false});dados=r.payload;(ehES?telaES:/^MAPA IMPRESS/i.test(aba)?telaMapa:/^H[ÓO]SPEDES$/i.test(aba)?telaHosp:telaApp)(corpo,dados)}catch(e){corpo.innerHTML=`<p class="vazio">${esc(/Operação desconhecida/.test(e.message||"")?"Falta atualizar o código no Apps Script para ler o financeiro.":erroTxt(e))}</p>`}};
   box.querySelector("[data-recarrega]").addEventListener("click",carregar);
   const bl=box.querySelector("[data-lancar]");if(bl)bl.addEventListener("click",()=>formLancar(box.querySelector("[data-lform]"),msgb,carregar));
   corpo.addEventListener("change",async e=>{const ip=e.target.closest("input[data-l]");if(!ip)return;ip.disabled=true;msgb.textContent="Salvando e recalculando…";msgb.className="msg ok";
     try{await mcp.callTool(SRV,"fin_celula",{id,aba,linha:+ip.dataset.l,coluna:+ip.dataset.c,valor:ip.value},{cache:false});const y=window.scrollY;await carregar();window.scrollTo(0,y);msgb.textContent="Atualizado.";setTimeout(()=>msgb.className="msg",1500)}
     catch(err){msgb.textContent=erroTxt(err);msgb.className="msg err";ip.disabled=false}});
   corpo.addEventListener("input",e=>{const s=e.target.closest(".ap-busca");if(!s)return;const q=sem(s.value.trim());for(const c of s.nextElementSibling.children)c.hidden=!!q&&!sem(c.textContent).includes(q)});
-  corpo.addEventListener("click",e=>{const c=e.target.closest(".lc[data-abre]");if(c&&!e.target.closest("input"))c.classList.toggle("aberto")});
+  corpo.addEventListener("click",e=>{const c=e.target.closest(".lc[data-abre]");if(c&&!e.target.closest("input"))c.classList.toggle("aberto");
+    const he=e.target.closest("[data-hedit]");if(he){const x=he.nextElementSibling;x.hidden=!x.hidden;he.textContent=x.hidden?"Editar":"Fechar";return}
+    const hn=e.target.closest("[data-hnova]");if(hn){const f=corpo.querySelector("[data-hform]");f.hidden=!f.hidden;if(!f.hidden)f.querySelector("input")?.focus()}});
+  corpo.addEventListener("input",e=>{const s=e.target.closest(".hb");if(!s)return;const q=sem(s.value.trim());for(const c of corpo.querySelectorAll(".hl .hcard"))c.hidden=!!q&&!sem(c.querySelector(".ht").textContent).includes(q)});
   if(!mcp){corpo.innerHTML=`<p class="vazio">Sem conexão.</p>`;return}carregar()}
 
 
+
+/* Hóspedes: um cartão por reserva */
+function telaHosp(corpo,d){const V=d.valores||[],E=d.estilo||{};
+  const hi=V.findIndex(r=>r.some(c=>/Reserva \/ grupo/i.test(c)));if(hi<0){telaApp(corpo,d);return}
+  const H=V[hi].map(c=>String(c||"").trim()),col=re=>H.findIndex(h=>re.test(h));
+  const C={n:col(/Reserva/i),ac:col(/^Acomoda/i),q:col(/Quarto/i),ad:col(/^Adultos/i),c7:col(/7 a 12/),c6:col(/até 6/i),noi:col(/^Noites/i),tot:col(/^TOTAL cobrado/i),pago:col(/^Pago$/i),ap:col(/^À pagar/i),fz:col(/Fica na fazenda/i),obs:col(/^Observa/i),rest:col(/Restri/i)};
+  const ti=V.findIndex(r=>r.some(c=>/^TOTAIS$/i.test(String(c).trim())));const T=ti>=0?V[ti]:[];
+  const g=(r,k)=>C[k]>=0?String(r[C[k]]||"").trim():"",ed=(i,j)=>!!(E[i+","+j]||{}).e;
+  const campos=i=>H.map((h,j)=>ed(i,j)&&h?`<label class="hc"><span>${esc(h)}</span><input class="campo" value="${esc(V[i][j]||"")}" data-l="${i}" data-c="${j}" aria-label="${esc(h)}"></label>`:"").join("");
+  const linhas=[];let vazia=-1;
+  for(let i=hi+1;i<V.length;i++){const r=V[i];const nome=g(r,"n"),ac=g(r,"ac");
+    if(!nome&&!ac){if(vazia<0&&C.n>=0&&ed(i,C.n))vazia=i;if(!num(g(r,"pago"))&&!num(g(r,"tot")))continue}
+    linhas.push(i)}
+  const tot=k=>C[k]>=0?String(T[C[k]]||""):"";
+  let h=`<div class="ev-k" style="--x:1"><div><small>Pessoas</small><b>${num(tot("ad"))+num(tot("c7"))+num(tot("c6"))}</b><span>${esc(tot("ad"))} adultos${(k=>k?` · ${k} criança${k>1?"s":""}`:"")(num(tot("c7"))+num(tot("c6")))}</span></div>
+    <div><small>Total cobrado</small><b>${esc(tot("tot"))}</b></div><div><small>Já pago</small><b>${esc(tot("pago"))}</b></div><div class="${num(tot("ap"))>0?"neg":""}"><small>Falta pagar</small><b>${esc(tot("ap"))}</b></div></div>
+    <div class="tb-top"><input type="search" class="hb" placeholder="Buscar hóspede ou quarto">${vazia>=0?`<button class="btn ok" data-hnova="${vazia}">+ Nova reserva</button>`:""}</div>
+    <div class="hc-nova" data-hform="${vazia}" hidden>${vazia>=0?`<div class="hcard aberto"><b>Nova reserva</b><p class="hsub">Preencha e cada campo já salva na planilha.</p><div class="hcs">${campos(vazia)}</div></div>`:""}</div><div class="hl">`;
+  for(const i of linhas){const r=V[i],ap=num(g(r,"ap")),semNome=!g(r,"n");
+    const pes=[num(g(r,"ad"))&&`${g(r,"ad")} adulto${num(g(r,"ad"))>1?"s":""}`,num(g(r,"c7"))+num(g(r,"c6"))&&`${num(g(r,"c7"))+num(g(r,"c6"))} criança${num(g(r,"c7"))+num(g(r,"c6"))>1?"s":""}`,num(g(r,"noi"))&&`${g(r,"noi")} noite${num(g(r,"noi"))>1?"s":""}`].filter(Boolean).join(" · ");
+    h+=`<div class="hcard${semNome?" alerta":""}"><div class="ht"><b>${esc(g(r,"n")||"Linha sem nome")}</b>${g(r,"ac")?`<span class="tag2">${esc(g(r,"ac"))}${g(r,"q")?" · quarto "+esc(g(r,"q")):""}</span>`:`<span class="tag2 atr">sem acomodação</span>`}</div>
+      ${pes?`<p class="hsub">${esc(pes)}</p>`:""}
+      <div class="hm"><span>Total <b>${esc(g(r,"tot")||"—")}</b></span><span>Pago <b>${esc(g(r,"pago")||"—")}</b></span><span class="${ap>0?"deve":ap<0?"sobra":"ok"}">${ap>0?"Falta "+esc(g(r,"ap")):ap<0?"Pagou a mais "+esc(g(r,"ap").replace("-","")):"Quitado"}</span></div>
+      ${g(r,"rest")?`<p class="hsub">🍽️ ${esc(g(r,"rest"))}</p>`:""}${g(r,"obs")?`<p class="hsub">📝 ${esc(g(r,"obs"))}</p>`:""}
+      <button class="ghost" data-hedit>Editar</button><div class="hcs" hidden>${campos(i)}</div></div>`}
+  corpo.innerHTML=h+`</div>`}
 /* Mapa dos quartos no formato de impressão */
 const ehNum=c=>/^\s*\d{1,2}\b/.test(String(c||""));
 function numCel(c){const[n,...r]=String(c).split("\n");return`<b>${esc(n.trim())}</b>${r.length?`<small>${esc(r.join(" ").trim())}</small>`:""}`}
