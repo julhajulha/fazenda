@@ -377,7 +377,7 @@ body[data-mod=mapa]{--topo:#3f6e3c;--topo-ink:#fff;--topo-sub:#dcebd3;--topo-bt:
 .ho-pn h3{margin:0 0 6px}.ho-dica{color:#5f6661;font-size:14px;margin:0 0 8px}.ho-cab{display:flex;align-items:center;gap:8px}.ho-cab h3{flex:1;font-size:22px}.ho-cab .btn{min-height:34px;padding:0 12px;font-size:14px}
 .ho-agora{margin:4px 0 10px;color:#27500A}.ho-bts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.ho-bts .btn{min-height:38px;padding:0 12px;font-size:14px}
 .ho-at .tg{display:inline-block;width:auto;height:auto;font-style:normal;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600;margin-right:4px;vertical-align:1px}.ho-at em{font-style:normal;font-weight:500;color:#5f6661}
-#ho-gal .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#ho-gal .gal button{aspect-ratio:1;border:0;padding:0;background:#e8ece6;border-radius:6px;overflow:hidden;cursor:pointer}#ho-gal .gal img{width:100%;height:100%;object-fit:cover;display:block}
+.ho-at .ho-fts{display:flex!important;flex-wrap:wrap;gap:5px;margin-top:7px}.ho-at .ho-fts button{width:72px;height:72px;flex:none}#ho-gal .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#ho-gal .gal button{aspect-ratio:1;border:0;padding:0;background:#e8ece6;border-radius:6px;overflow:hidden;cursor:pointer}#ho-gal .gal img{width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:700px){.ho-plan{overflow-x:auto;-webkit-overflow-scrolling:touch}.ho-svg{width:640px;max-width:none}}
 .mapa-scroll{border-radius:16px}.so-cel{display:none}@media(max-width:700px){.mapa-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:4px 16px 8px;border-radius:0}.mapa-fig{width:760px}.so-cel{display:inline}}
 .mapa-dica{color:#5f6661;font-size:14px;text-align:center;margin:10px 0 4px}
@@ -855,7 +855,7 @@ const HO_CT=(()=>{const a=[];const L="GFED",Y={G:152,F:258,E:352,D:446};
   a.push({id:"Viveiro de árvores",x:140,y:22,w:100,h:78,k:"v",t:["Viveiro","árvores"]},{id:"Viveiro de mudas",x:248,y:22,w:80,h:78,k:"v",t:["Viveiro","mudas"]});
   return a})();
 const HO_OUTROS=["Horta (geral)","Patamares (arroz)","Roça","Cerca","Cacau (chinampas)"];
-let hoD=null,hoSel=null,hoForm=null,hoIr=null;
+let hoD=null,hoSel=null,hoForm=null,hoIr=null,hoFt=[];
 const nC=t=>semAc(String(t||"")).replace(/\s+/g," ").trim();
 function hoRows(id){return(hoD&&hoD.rows||[]).filter(r=>nC(r.canteiro)===nC(id)).sort((a,b)=>a.data<b.data?1:a.data>b.data?-1:b.linha-a.linha)}
 function hoAtual(id){const rs=hoRows(id).filter(r=>r.tipo==="Plantio"||r.tipo==="Muda");if(!rs.length)return"";const d0=rs[0].data;return[...new Set(rs.filter(r=>r.data===d0).map(r=>r.cultura))].join(", ")}
@@ -884,14 +884,15 @@ async function abrirHorta(){desenharHorta();if(!mcp)return;
   catch(e){hoD={rows:[],erro:/Operação desconhecida/.test(e.message||"")?"Falta atualizar o código no Apps Script pra horta.":erroTxt(e)};if(telaAtual==="horta")desenharHorta()}}
 const TIPO_COR={Plantio:"#3B6D11",Colheita:"#BA7517",Muda:"#185FA5",Manejo:"#5F5E5A",Foto:"#993556"};
 function linhaHo(r){const d=r.data?r.data.split("-").reverse().join("/").replace(/\/(\d{2})(\d{2})$/,"/$2"):"—";
-  return`<li><span class="dt">${d}</span><span class="tx"><b><i class="tg" style="background:${TIPO_COR[r.tipo]||"#5F5E5A"}">${esc(r.tipo||"")}</i> ${esc(r.cultura)}${r.qtd?` <em>· ${esc(r.qtd)}</em>`:""}</b><span>${esc([hoSel?"":r.canteiro,r.quem,r.obs].filter(Boolean).join(" · "))}</span></span>${hoSel?`<button class="x" data-ho-apaga="${r.linha}">Apagar</button>`:""}</li>`}
-function desenharHorta(){galRaiz="ho-gal";const box=$("ho-box"),hj=ymd(new Date());
+  return`<li><span class="dt">${d}</span><span class="tx"><b><i class="tg" style="background:${TIPO_COR[r.tipo]||"#5F5E5A"}">${esc(r.tipo||"")}</i> ${esc(r.cultura)}${r.qtd?` <em>· ${esc(r.qtd)}</em>`:""}</b><span>${esc([hoSel?"":r.canteiro,r.quem,r.obs].filter(Boolean).join(" · "))}</span>${(r.fotos||[]).length?`<span class="gal ho-fts">${r.fotos.map(f=>{const i=hoFt.indexOf(f);return`<button data-gf="${i}" aria-label="Foto">${miniC.get(f)?`<img src="${miniC.get(f)}" alt="">`:""}</button>`}).join("")}</span>`:""}</span>${hoSel?`<button class="x" data-ho-apaga="${r.linha}">Apagar</button>`:""}</li>`}
+function hoMostradas(){if(!hoD||hoD.erro)return[];return hoSel?hoRows(hoSel):[...hoD.rows].sort((a,b)=>a.data<b.data?1:-1).slice(0,12)}
+function desenharHorta(){galRaiz="ho-gal";const box=$("ho-box"),hj=ymd(new Date());hoFt=[...new Set(hoMostradas().flatMap(r=>r.fotos||[]))];
   const painel=()=>{if(!hoD)return`<p class="vazio">Carregando…</p>`;if(hoD.erro)return`<p class="vazio">${esc(hoD.erro)}</p>`;
     if(!hoSel){const ult=[...hoD.rows].sort((a,b)=>a.data<b.data?1:-1).slice(0,12);
       return`<h3>Toque num canteiro</h3><p class="ho-dica">Os canteiros com bolinha verde já têm registro.</p>
         <div class="mapa-chips" style="justify-content:flex-start;margin:6px 0 14px"><h4 style="text-align:left">Outros lugares</h4>${HO_OUTROS.map(n=>`<button data-ct="${esc(n)}">${esc(n)}${hoRows(n).length?`<small>${hoRows(n).length}</small>`:""}</button>`).join("")}</div>
-        <h3>Últimos registros</h3><ul class="ma-at ho-at">${ult.map(linhaHo).join("")}</ul>${hoD.url?`<p class="ma-link"><a href="${esc(hoD.url)}" target="_blank" rel="noopener">Abrir a planilha da horta</a></p>`:""}`}
-    const rs=hoRows(hoSel),at=hoAtual(hoSel),fotos=[...new Set(rs.flatMap(r=>r.fotos||[]))];
+        <h3>Últimos registros</h3><div id="ho-gal"><ul class="ma-at ho-at">${ult.map(linhaHo).join("")}</ul></div>${hoD.url?`<p class="ma-link"><a href="${esc(hoD.url)}" target="_blank" rel="noopener">Abrir a planilha da horta</a></p>`:""}`}
+    const rs=hoRows(hoSel),at=hoAtual(hoSel);
     return`<div class="ho-cab"><h3>${/^[A-H]\d?$/.test(hoSel)?"Canteiro "+esc(hoSel):esc(hoSel)}</h3><button class="btn" data-ho-fechar>Fechar</button></div>
       ${at?`<p class="ho-agora">Último plantio: <b>${esc(at)}</b></p>`:""}
       <div class="ho-bts"><button class="btn ok" data-ho-novo="Plantio">+ Plantio</button><button class="btn" data-ho-novo="Colheita">+ Colheita</button><button class="btn" data-ho-novo="Manejo">+ Manejo</button></div>
@@ -900,10 +901,9 @@ function desenharHorta(){galRaiz="ho-gal";const box=$("ho-box"),hj=ymd(new Date(
         <label>${hoForm==="Colheita"?"O que foi colhido":hoForm==="Manejo"?"O que foi feito":"O que foi plantado"}<input name="cultura" required placeholder="${hoForm==="Colheita"?"Ex.: alface":hoForm==="Manejo"?"Ex.: raleio, adubação":"Ex.: rúcula"}"></label>
         <label>${hoForm==="Colheita"?"Quanto (kg, maços, unidades)":"Quantidade"}<input name="qtd" placeholder="${hoForm==="Colheita"?"Ex.: 2 kg":"Ex.: 12 mudas"}"></label><label>Observações<textarea name="obs" rows="2"></textarea></label>
         <div class="row" style="margin:0"><button class="btn" type="button" data-ho-cancel>Cancelar</button><button class="go" type="submit">Lançar ${hoForm.toLowerCase()}</button></div></form>`:""}
-      ${rs.length?`<ul class="ma-at ho-at">${rs.map(linhaHo).join("")}</ul>`:`<p class="vazio">Nada registrado aqui ainda.</p>`}
-      ${fotos.length?`<h3 style="margin-top:14px">Fotos</h3><div id="ho-gal"><div class="gal">${fotos.map((f,i)=>`<button data-gf="${i}" aria-label="Foto ${i+1}">${miniC.get(f)?`<img src="${miniC.get(f)}" alt="">`:""}</button>`).join("")}</div></div>`:""}`};
+      ${rs.length?`<div id="ho-gal"><ul class="ma-at ho-at">${rs.map(linhaHo).join("")}</ul></div>`:`<p class="vazio">Nada registrado aqui ainda.</p>`}`};
   box.innerHTML=`<div class="ho-w"><div class="ho-plan">${hortaSVG(hoSel)}</div><div class="ho-pn ma-sec" id="ho-pn">${painel()}</div></div>`;
-  if(hoSel){const fotos=[...new Set(hoRows(hoSel).flatMap(r=>r.fotos||[]))];if(fotos.length){galAtual={id:"",nome:hoSel,url:"",fotos:fotos.map(id=>({id,nome:hoSel,p:""})),pastas:[]};observaMinis()}}}
+  if(hoFt.length){const nm=hoSel||"Horta";galAtual={id:"",nome:nm,url:"",fotos:hoFt.map(id=>({id,nome:nm,p:""})),pastas:[]};observaMinis()}}
 function hoAbrirCt(id){hoSel=id;hoForm=null;desenharHorta();if(innerWidth<900)$("ho-pn").scrollIntoView({behavior:"smooth",block:"start"})}
 $("ho-box").addEventListener("click",async e=>{const t=e.target;
   const c=t.closest("[data-ct]");if(c){hoAbrirCt(c.dataset.ct);return}
