@@ -857,11 +857,13 @@ function desenharArea(){const n=maArea,box=$("ma-box"),info=(maD&&maD.areas||[])
         <button class="go" type="submit">Lançar atividade</button></form>
       ${!maD?`<p class="vazio">Carregando…</p>`:maD.erro?`<p class="vazio">${esc(maD.erro)}</p>`:ats.length?`<ul class="ma-at">${ats.map(a=>`<li><span class="dt">${a.data?a.data.split("-").reverse().slice(0,2).join("/")+"/"+a.data.slice(2,4):"—"}</span><span class="tx"><b>${esc(a.atividade)}</b><span>${esc([a.quem,a.obs].filter(Boolean).join(" · "))}</span></span><button class="x" data-ma-apaga="${a.linha}" aria-label="Apagar">Apagar</button></li>`).join("")}</ul>`:`<p class="vazio ma-vz">Nenhuma atividade lançada aqui ainda.</p>`}
       ${maD&&maD.url?`<p class="ma-link"><a href="${esc(maD.url)}" target="_blank" rel="noopener">Abrir a planilha de manutenção</a></p>`:""}</div>
-    <div class="ma-sec"><h3>Fotos</h3><div id="ma-gal">${!maD?`<p class="vazio">Carregando…</p>`:info.pasta?`<p class="vazio">Carregando fotos…</p>`:`<p class="vazio">Ainda não tem pasta de fotos desse espaço. Crie uma pasta com o nome <b>${esc(n)}</b> em Fotos da estrutura › Áreas, ou escreva o nome da pasta na aba ÁREAS da planilha de manutenção.</p>`}</div></div></div>`;
-  if(info.pasta)carregarFotosArea(info.pasta,n)}
-async function carregarFotosArea(id,n){galRaiz="ma-gal";
-  try{const r=(await mcp.callTool(SRV,"foto_lista",{id},{cache:false})).payload;if(maArea!==n)return;galAtual={id,nome:n,url:r.url,fotos:r.fotos,pastas:[]};
-    $("ma-gal").innerHTML=r.fotos.length?`<div class="gal">${r.fotos.map((f,i)=>`<button data-gf="${i}" aria-label="${esc(f.nome)}">${miniC.get(f.id)?`<img src="${miniC.get(f.id)}" alt="">`:""}</button>`).join("")}</div><p style="margin:10px 0 0;font-size:14px"><a href="${esc(r.url)}" target="_blank" rel="noopener">Abrir a pasta no Drive</a></p>`:`<p class="vazio">A pasta ainda está vazia.</p>`;observaMinis()}
+    <div class="ma-sec"><h3>Fotos</h3><div id="ma-gal">${!maD?`<p class="vazio">Carregando…</p>`:(info.pasta||(info.destaques||[]).length)?`<p class="vazio">Carregando fotos…</p>`:`<p class="vazio">Ainda não tem pasta de fotos desse espaço. Crie uma pasta com o nome <b>${esc(n)}</b> em Fotos da estrutura › Áreas, ou escreva o nome da pasta na aba ÁREAS da planilha de manutenção.</p>`}</div></div></div>`;
+  if(info.pasta||(info.destaques||[]).length)carregarFotosArea(info.pasta,n,info.destaques||[])}
+async function carregarFotosArea(id,n,dest){galRaiz="ma-gal";
+  try{const r=id?(await mcp.callTool(SRV,"foto_lista",{id},{cache:false})).payload:{url:"",fotos:[]};if(maArea!==n)return;
+    const fotos=[...dest.map(x=>({id:x,nome:"Destaque",p:""})),...r.fotos.filter(f=>!dest.includes(f.id))];
+    galAtual={id,nome:n,url:r.url,fotos,pastas:[]};
+    $("ma-gal").innerHTML=fotos.length?`<div class="gal">${fotos.map((f,i)=>`<button data-gf="${i}" aria-label="${esc(f.nome)}">${miniC.get(f.id)?`<img src="${miniC.get(f.id)}" alt="">`:""}</button>`).join("")}</div>${r.url?`<p style="margin:10px 0 0;font-size:14px"><a href="${esc(r.url)}" target="_blank" rel="noopener">Abrir a pasta no Drive</a></p>`:""}`:`<p class="vazio">A pasta ainda está vazia.</p>`;observaMinis()}
   catch(e){if(maArea===n)$("ma-gal").innerHTML=`<p class="vazio">${esc(erroTxt(e))}</p>`}}
 $("ma-box").addEventListener("click",async e=>{const t=e.target;
   const ar=t.closest("[data-area]");if(ar){maArea=ar.dataset.area;maForm=false;maDesdeEd=false;galAtual=null;desenharArea();window.scrollTo(0,0);return}
