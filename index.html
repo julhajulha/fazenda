@@ -320,6 +320,8 @@ table.mapa{width:100%;table-layout:fixed;border-collapse:collapse;border:1px sol
 @media print{body.imprimindo *{visibility:hidden!important}body.imprimindo .mapa-imp,body.imprimindo .mapa-imp *{visibility:visible!important}body.imprimindo .mapa-imp{position:absolute;left:0;top:0;width:100%;max-width:none;padding:0}body.imprimindo{background:#fff!important}}
 .pl-sep{font-family:"DM Sans",sans-serif;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7a5c12;margin:24px 0 10px}.pl.pl-o i{background:#d3c4a6;color:#2e2418}
 .conta-aviso{margin:6px 0 0;font-size:13px;background:#fbf3dc;color:#7a5c12;border-radius:10px;padding:6px 10px}
+.desce{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;min-width:58px;height:58px;padding:0 18px;border:0;border-radius:999px;background:#d9a92a;color:#1d3a2c;font:700 15px "DM Sans",sans-serif;box-shadow:0 6px 18px rgb(0 0 0 / .3);cursor:pointer}
+.desce[hidden]{display:none}.desce svg{width:26px;height:26px}.desce:not(.tem){padding:0;justify-content:center}.desce:active{transform:scale(.96)}
 .breve{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:40px 24px;text-align:center;color:var(--mute)}
 .breve h2{color:var(--ink);margin-bottom:8px}
 @media(max-width:860px){.caixa{grid-template-columns:minmax(0,1fr)}.comanda{position:static}}
@@ -370,7 +372,7 @@ table.mapa{width:100%;table-layout:fixed;border-collapse:collapse;border:1px sol
         <div class="chips" id="chips"></div>
         <div class="grid" id="grid"></div>
       </div>
-      <aside class="comanda">
+      <aside class="comanda" id="comanda">
         <h2>Venda</h2>
         <label for="evento">Evento</label><select id="evento"></select>
         <label for="cliente">Cliente (opcional)</label><input id="cliente" type="text" autocomplete="off" placeholder="Nome de quem comprou">
@@ -382,6 +384,7 @@ table.mapa{width:100%;table-layout:fixed;border-collapse:collapse;border:1px sol
         <button class="ghost" id="limpar">Limpar comanda</button>
         <div class="msg" id="msg" role="status"></div>
       </aside>
+      <button class="desce" id="desce" type="button" aria-label="Ir para finalizar a venda" hidden><span id="desce-n"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <section class="resumo">
       <h2 id="r-tit">Vendas do evento</h2>
@@ -620,6 +623,15 @@ async function registrar(){if(enviando||!cart.length||!mcp)return;enviando=true;
   enviando=false;$("d-ok").disabled=false;$("go").textContent=goTxt();renderCart()}
 
 
+
+/* seta flutuante para a comanda */
+let comandaVisivel=false;
+function atualizaDesce(){const b=$("desce");if(!b)return;const naCaixa=document.body.dataset.mod==="loja"&&sub==="caixa";
+  const estreita=matchMedia("(max-width:860px)").matches;b.hidden=!(naCaixa&&estreita&&!comandaVisivel);
+  const n=cart.reduce((s,c)=>s+c.q,0);$("desce-n").textContent=n?`${n} · ${brl(totalCart())}`:"";b.classList.toggle("tem",!!n)}
+if("IntersectionObserver"in window)new IntersectionObserver(es=>{comandaVisivel=es[0].isIntersecting;atualizaDesce()},{threshold:.15}).observe($("comanda"));
+$("desce").addEventListener("click",()=>$("comanda").scrollIntoView({behavior:"smooth",block:"start"}));
+addEventListener("resize",atualizaDesce);setInterval(atualizaDesce,700);
 /* Contas abertas */
 let fechando=null;
 function renderContas(){const cs=contasAbertas(),box=$("contas");
