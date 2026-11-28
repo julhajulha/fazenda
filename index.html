@@ -104,7 +104,7 @@ th{font-size:13px;color:var(--mute);font-weight:500}td.n,th.n{text-align:right;w
 .qr svg{display:block;width:100%;height:auto}
 .cc{font-size:12px;color:var(--mute);overflow-wrap:anywhere;margin:10px 0;text-align:left;background:var(--bg);border-radius:10px;padding:8px}
 .dbox .row{justify-content:center}
-.pay{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.pay{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:4px}
 .pay button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:500}
 .pay button[aria-pressed=true]{background:var(--cacau);border-color:var(--cacau);color:#fff}
 .mov{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:18px;align-items:start;margin-top:14px}
@@ -319,6 +319,7 @@ table.mapa{width:100%;table-layout:fixed;border-collapse:collapse;border:1px sol
 .mapa td.mq{width:37%;font-size:clamp(12px,1.4vw,17px);overflow-wrap:anywhere}@media(max-width:600px){.mapa td.mn small{font-size:8px}.mapa td{padding:3px 4px}.mapa th{font-size:15px}}.mapa-x{font-size:14px;margin:10px 4px 0}
 @media print{body.imprimindo *{visibility:hidden!important}body.imprimindo .mapa-imp,body.imprimindo .mapa-imp *{visibility:visible!important}body.imprimindo .mapa-imp{position:absolute;left:0;top:0;width:100%;max-width:none;padding:0}body.imprimindo{background:#fff!important}}
 .pl-sep{font-family:"DM Sans",sans-serif;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7a5c12;margin:24px 0 10px}.pl.pl-o i{background:#d3c4a6;color:#2e2418}
+.conta-aviso{margin:6px 0 0;font-size:13px;background:#fbf3dc;color:#7a5c12;border-radius:10px;padding:6px 10px}
 .breve{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:40px 24px;text-align:center;color:var(--mute)}
 .breve h2{color:var(--ink);margin-bottom:8px}
 @media(max-width:860px){.caixa{grid-template-columns:minmax(0,1fr)}.comanda{position:static}}
@@ -361,7 +362,7 @@ table.mapa{width:100%;table-layout:fixed;border-collapse:collapse;border:1px sol
   <div class="dlg" id="ev-dlg" role="dialog" aria-modal="true" aria-labelledby="ev-tit"><div class="dbox" style="text-align:left"><span class="evtag" id="ev-tag"></span><h2 id="ev-tit" style="margin:8px 0"></h2><p id="ev-quando" class="status"></p><div id="ev-desc" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0"></div><div class="row" id="ev-acoes"></div><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" id="ev-fechar">Fechar</button></div></div></div>
   <section id="v-lojinha" hidden>
     <p class="status"><i class="dot" id="dot"></i><span id="st">Conectando à planilha LOJINHA…</span></p>
-    <nav class="sub" id="sub" aria-label="Partes da lojinha"><button data-s="caixa" aria-current="page">Caixa</button><button data-s="vendas">Vendas</button><button data-s="dinheiro">Caixa dinheiro</button><button data-s="porprodutor">Por produtor</button><button data-s="analise">Análise</button><button data-s="repasses">Repasses</button><button data-s="produtos">Produtos</button><button data-s="fornecedores">Fornecedores</button><button data-s="eventos">Eventos</button><button data-s="estoque">Estoque</button><button data-s="balanco">Balanço mensal</button><button data-s="resumo">Resumo</button></nav>
+    <nav class="sub" id="sub" aria-label="Partes da lojinha"><button data-s="caixa" aria-current="page">Caixa</button><button data-s="vendas">Vendas</button><button data-s="contas">Contas abertas</button><button data-s="dinheiro">Caixa dinheiro</button><button data-s="porprodutor">Por produtor</button><button data-s="analise">Análise</button><button data-s="repasses">Repasses</button><button data-s="produtos">Produtos</button><button data-s="fornecedores">Fornecedores</button><button data-s="eventos">Eventos</button><button data-s="estoque">Estoque</button><button data-s="balanco">Balanço mensal</button><button data-s="resumo">Resumo</button></nav>
     <div data-sv="caixa">
     <div class="caixa">
       <div>
@@ -373,7 +374,7 @@ table.mapa{width:100%;table-layout:fixed;border-collapse:collapse;border:1px sol
         <h2>Venda</h2>
         <label for="evento">Evento</label><select id="evento"></select>
         <label for="cliente">Cliente (opcional)</label><input id="cliente" type="text" autocomplete="off" placeholder="Nome de quem comprou">
-        <label>Pagamento</label><div class="pay" id="pay"><button data-f="PIX" aria-pressed="true">Pix</button><button data-f="DINHEIRO" aria-pressed="false">Dinheiro</button></div>
+        <label>Pagamento</label><div class="pay" id="pay"><button data-f="PIX" aria-pressed="true">Pix</button><button data-f="DINHEIRO" aria-pressed="false">Dinheiro</button><button data-f="CONTA" aria-pressed="false">Abrir conta</button></div><p class="conta-aviso" id="conta-aviso" hidden></p>
         <ul class="itens" id="itens"></ul>
         <div class="total"><span>Total</span><strong id="tot">R$ 0,00</strong></div>
         <div class="split"><span id="sp-prod">Produtores R$ 0,00</span><span id="sp-faz">Fazenda R$ 0,00</span></div>
@@ -393,6 +394,7 @@ table.mapa{width:100%;table-layout:fixed;border-collapse:collapse;border:1px sol
       <div class="vgr" id="ult"><p class="vazio">Carregando…</p></div>
     </section>
     </div>
+    <div data-sv="contas" hidden><p class="status" style="margin:0 0 12px">Quem pega agora e paga depois. As vendas na conta já baixam o estoque, mas só entram nos repasses quando a conta for fechada.</p><div class="vgr" id="contas"></div></div>
     <div data-sv="vendas" hidden>
     <h2 style="font-size:30px;margin-bottom:12px">Vendas da lojinha</h2>
     <div class="msg" id="vd-msg" role="status" style="margin-bottom:12px"></div>
@@ -586,30 +588,56 @@ function qrSvg(txt){if(typeof qrcode!=="function")return"<p class='vazio'>Não c
 const totalCart=()=>cart.reduce((s,c)=>s+linha(c).t,0);
 let pixAtual="";
 let forma="PIX";
+const goTxt=()=>forma==="PIX"?"Cobrar no Pix":forma==="CONTA"?"Pôr na conta":"Recebi em dinheiro, registrar";
 $("pay").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;forma=b.dataset.f;for(const x of $("pay").children)x.setAttribute("aria-pressed",x===b);
-  $("go").textContent=forma==="PIX"?"Cobrar no Pix":"Recebi em dinheiro, registrar"});
-$("go").addEventListener("click",()=>{if(!cart.length)return;if(forma==="DINHEIRO"){registrar();return}const T=totalCart();pixAtual=brcode(T);
+  $("go").textContent=goTxt();avisoConta()});
+function contasAbertas(){const c={};for(const v of vendas){if(v.forma!=="CONTA")continue;const k=v.cli||"SEM NOME";(c[k]=c[k]||{cli:v.cli||"SEM NOME",ev:v.ev,itens:[],t:0}).itens.push(v);c[k].t+=v.t}return Object.values(c).sort((a,b)=>a.cli.localeCompare(b.cli,"pt"))}
+function avisoConta(){const el=$("conta-aviso");if(!el)return;const cli=$("cliente").value.trim().toUpperCase(),ev=$("evento").value;
+  const c=cli&&contasAbertas().find(x=>x.cli===cli);
+  if(forma==="CONTA"&&!cli){el.hidden=false;el.textContent="Escreva o nome de quem vai ter a conta.";return}
+  if(c){el.hidden=false;el.textContent=`${cap(cli)} tem conta aberta: ${brl(c.t)} (${c.itens.length} ${c.itens.length>1?"itens":"item"}).`;return}el.hidden=true}
+$("cliente").addEventListener("input",avisoConta);
+$("go").addEventListener("click",()=>{if(!cart.length)return;if(forma==="CONTA"&&!$("cliente").value.trim()){avisoConta();$("cliente").focus();return}if(forma!=="PIX"){registrar();return}fechando=null;const T=totalCart();pixAtual=brcode(T);
   $("d-val").textContent=brl(T);$("d-qr").innerHTML=qrSvg(pixAtual);$("d-cc").textContent=pixAtual;$("d-copy").textContent="Copiar Pix copia e cola";$("dlg").classList.add("on")});
-$("d-cancel").addEventListener("click",()=>$("dlg").classList.remove("on"));
-$("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("dlg").classList.remove("on")});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")$("dlg").classList.remove("on")});
+$("d-cancel").addEventListener("click",()=>{fechando=null;$("dlg").classList.remove("on")});
+$("dlg").addEventListener("click",e=>{if(e.target.id==="dlg"){fechando=null;$("dlg").classList.remove("on")}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){fechando=null;$("dlg").classList.remove("on")}});
 $("d-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(pixAtual);$("d-copy").textContent="Copiado!"}catch{$("d-copy").textContent="Selecione o código acima e copie"}});
 
 let enviando=false;
-$("d-ok").addEventListener("click",()=>registrar());
+$("d-ok").addEventListener("click",()=>{if(fechando){const c=fechando;fechando=null;$("dlg").classList.remove("on");fecharConta(c,"PIX");return}registrar()});
 async function registrar(){if(enviando||!cart.length||!mcp)return;enviando=true;$("d-ok").disabled=true;$("dlg").classList.remove("on");$("go").disabled=true;$("go").textContent="Registrando…";
   const ev=$("evento").value,cli=$("cliente").value.trim().toUpperCase(),d=hoje();
   const vid="V"+Date.now().toString(36).toUpperCase(),rows=cart.map(c=>{const{p,t,vp,vf}=linha(c);return[d,"SAIDA",p.nome,c.q,c.vu,t,p.prod,vp,vf,p.prod==="FAZENDA"?"—":"",cli,ev,forma,vid]});
   const T0=rows.reduce((s,r)=>s+r[5],0),fm=forma;
   try{await mcp.callTool(SRV,"append_values",{spreadsheetId:SHEET,range:"'ENTRADAS E SAIDAS'!B3:O3",values:rows},{cache:false});
     if(fm==="DINHEIRO"){try{await lancarCaixa("ENTRADA",`Venda lojinha${cli?" — "+cli:""}: `+rows.map(r=>r[3]+" "+r[2]).join(", "),T0,ev)}
-      catch(e){msg("Venda registrada, mas não entrou no CAIXA DINHEIRO: "+erroTxt(e)+" Lance à mão no caixa.","err");cart=[];renderCart();renderGrid();carregarVendas();enviando=false;$("d-ok").disabled=false;$("go").textContent=forma==="PIX"?"Cobrar no Pix":"Recebi em dinheiro, registrar";return}}
+      catch(e){msg("Venda registrada, mas não entrou no CAIXA DINHEIRO: "+erroTxt(e)+" Lance à mão no caixa.","err");cart=[];renderCart();renderGrid();carregarVendas();enviando=false;$("d-ok").disabled=false;$("go").textContent=goTxt();return}}
     const fal=await baixarEstoque(rows.map(r=>({nome:r[2],q:r[3]})),1);
-    const T=rows.reduce((s,r)=>s+r[5],0);if(fal.length){msg("Venda registrada, mas não consegui baixar o estoque de: "+fal.map(cap).join(", ")+". Ajuste na aba Estoque.","err")}else msg(`Venda de ${brl(T)} em ${fm==="PIX"?"Pix":"dinheiro"} registrada (${rows.length} ${rows.length>1?"itens":"item"}).`,"ok");
+    const T=rows.reduce((s,r)=>s+r[5],0);if(fal.length){msg("Venda registrada, mas não consegui baixar o estoque de: "+fal.map(cap).join(", ")+". Ajuste na aba Estoque.","err")}else msg(fm==="CONTA"?`${brl(T)} na conta de ${cap(cli)}.`:`Venda de ${brl(T)} em ${fm==="PIX"?"Pix":"dinheiro"} registrada (${rows.length} ${rows.length>1?"itens":"item"}).`,"ok");
     cart=[];$("cliente").value="";renderCart();renderGrid();carregarVendas();
   }catch(e){msg(erroTxt(e)+(e&&(e.code==="server_unavailable"||e.code==="upstream_error")?" Confira na planilha antes de registrar de novo, a venda pode ter entrado.":""),"err")}
-  enviando=false;$("d-ok").disabled=false;$("go").textContent=forma==="PIX"?"Cobrar no Pix":"Recebi em dinheiro, registrar";renderCart()}
+  enviando=false;$("d-ok").disabled=false;$("go").textContent=goTxt();renderCart()}
 
+
+/* Contas abertas */
+let fechando=null;
+function renderContas(){const cs=contasAbertas(),box=$("contas");
+  box.innerHTML=cs.length?cs.map((c,i)=>`<div class="vg"><div class="vg-t"><b>${esc(cap(c.cli))}</b><span>${esc(cap(c.ev||""))}</span></div>
+    <ul>${c.itens.map(v=>`<li><span class="q">${v.q}</span><span class="nm">${esc(cap(v.nome))}</span><span class="vl">${brl(v.t)}</span></li>`).join("")}</ul>
+    <div class="vg-f"><b>Total ${brl(c.t)}</b></div>
+    <div class="row" style="margin:0"><button class="btn pri" data-fc="${i}" data-f="PIX">Fechar no Pix</button><button class="btn" data-fc="${i}" data-f="DINHEIRO">Fechar em dinheiro</button><button class="btn" data-add="${i}">+ Adicionar</button></div></div>`).join("")
+  :`<p class="vazio">Nenhuma conta aberta.</p>`;box._cs=cs}
+$("contas").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const c=($("contas")._cs||[])[+(b.dataset.fc??b.dataset.add)];if(!c)return;
+  if(b.dataset.add!==undefined){$("cliente").value=cap(c.cli);if(c.ev)$("evento").value=c.ev;forma="CONTA";for(const x of $("pay").children)x.setAttribute("aria-pressed",x.dataset.f==="CONTA");$("go").textContent=goTxt();$("sub").querySelector('[data-s="caixa"]').click();avisoConta();return}
+  if(b.dataset.f==="PIX"){fechando=c;pixAtual=brcode(c.t);$("d-val").textContent=brl(c.t);$("d-qr").innerHTML=qrSvg(pixAtual);$("d-cc").textContent=pixAtual;$("d-copy").textContent="Copiar Pix copia e cola";$("dlg").classList.add("on");return}
+  if(!b.classList.contains("conf")){b.classList.add("conf");b.textContent="Recebi "+brl(c.t)+"?";return}
+  fecharConta(c,"DINHEIRO",b)});
+async function fecharConta(c,fm,b){if(b)b.disabled=true;
+  try{for(const v of c.itens)await mcp.callTool(SRV,"update_values",{spreadsheetId:SHEET,range:`'ENTRADAS E SAIDAS'!N${v.row}`,values:[[fm]]},{cache:false});
+    if(fm==="DINHEIRO"){try{await lancarCaixa("ENTRADA",`Conta fechada — ${c.cli}: `+c.itens.map(v=>v.q+" "+v.nome).join(", "),c.t,c.ev)}catch(err){msg("Conta fechada, mas não entrou no CAIXA DINHEIRO: "+erroTxt(err),"err")}}
+    toast(`Conta de ${cap(c.cli)} fechada (${brl(c.t)})`);carregarVendas()}
+  catch(err){toast(erroTxt(err));carregarVendas()}}
 /* Escalas */
 const DSEM=["dom","seg","ter","qua","qui","sex","sab"],DNOME=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"],DZAP=["DOMINGO","SEGUNDA","TERCA","QUARTA","QUINTA","SEXTA","SABADO"];
 let escSeg=(()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d})(),escD=null,escEdit=null;
@@ -1181,7 +1209,7 @@ function cartaoVenda(g,info,pr){const d=String(g.data).slice(0,5);
 for(const id of["f-ev","f-pr","f-fp"])$(id).addEventListener("change",renderVendas);$("f-q").addEventListener("input",renderVendas);
 
 /* Partes por aba */
-function abrirSub(s){if(!mcp)return;if(s==="vendas")renderVendas();if(s==="porprodutor")renderPP();if(s==="analise")renderAn();if(CRUD[s])carregarCrud(s);if(RO[s])RO[s]()}
+function abrirSub(s){if(!mcp)return;if(s==="contas")renderContas();if(s==="vendas")renderVendas();if(s==="porprodutor")renderPP();if(s==="analise")renderAn();if(CRUD[s])carregarCrud(s);if(RO[s])RO[s]()}
 const pct=v=>{const s=String(v??"").trim();if(!s)return 0;const n=parseFloat(s.replace("%","").replace(",","."));if(isNaN(n))return 0;return s.includes("%")||n>1?n/100:n};
 const pctTxt=f=>Math.round(f*1000)/10+"%";
 const CRUD={
@@ -1355,7 +1383,7 @@ function seqUpd(){const ks=JSON.parse($("rep").dataset.k||"[]"),a=$("rep-zap");i
 $("rep-zap").addEventListener("click",()=>{setTimeout(()=>{seq++;seqUpd()},300)});
 $("rep-reset").addEventListener("click",()=>{seq=0;seqUpd()});
 let fornec={};const INICIO=new Date(2026,10,25);
-const pendente=v=>!v.pago&&(toDate(v.data)||0)>=INICIO;
+const pendente=v=>!v.pago&&v.forma!=="CONTA"&&(toDate(v.data)||0)>=INICIO;
 function renderRepasses(){const pend={};
   for(const v of vendas){const k=String(v.prod).toUpperCase();if(!k||k==="FAZENDA"||k==="LOJINHA"||!pendente(v))continue;(pend[k]=pend[k]||[]).push(v)}
   const ks=Object.keys(pend).sort();
@@ -1398,7 +1426,7 @@ function renderResumo(){const ev=$("evento").value;$("r-tit").textContent="Venda
   const gs=agrupar(vs);$("ult").innerHTML=gs.length?gs.slice(-8).reverse().map(g=>cartaoVenda(g,false)).join(""):`<p class="vazio">Nenhuma venda lançada nesse evento ainda.</p>`}
 async function carregarVendas(){try{const rs=await ler("'ENTRADAS E SAIDAS'!B4:O3000");
   vendas=rs.map((r,i)=>({r,row:4+i})).filter(x=>String(x.r[1]).toUpperCase()==="SAIDA").map(({r,row})=>({row,data:r[0]||"",nome:r[2],q:num(r[3]),t:num(r[5]),prod:r[6]||"",vp:num(r[7]),vf:num(r[8]),pago:String(r[9]||"").trim(),cli:r[10]||"",ev:r[11]||"",forma:String(r[12]||"").toUpperCase(),id:String(r[13]||"")}));
-  renderResumo();renderRepasses();if(produtos.length)renderGrid();if(sub==="vendas")renderVendas();if(sub==="porprodutor")renderPP();if(sub==="analise")renderAn()}catch(e){$("ult").innerHTML=`<p class="vazio">${esc(erroTxt(e))}</p>`;$("rep").innerHTML=`<p class="vazio">${esc(erroTxt(e))}</p>`}}
+  renderResumo();renderRepasses();avisoConta();if(produtos.length)renderGrid();if(sub==="contas")renderContas();if(sub==="vendas")renderVendas();if(sub==="porprodutor")renderPP();if(sub==="analise")renderAn()}catch(e){$("ult").innerHTML=`<p class="vazio">${esc(erroTxt(e))}</p>`;$("rep").innerHTML=`<p class="vazio">${esc(erroTxt(e))}</p>`}}
 
 /* Carga inicial */
 async function iniciar(){
