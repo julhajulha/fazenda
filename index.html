@@ -238,6 +238,18 @@ input.campo{width:100%;max-width:220px;min-height:40px;border:2px solid #b5860f;
 .picker{display:flex;flex-wrap:wrap;gap:6px}.picker button{border:1px solid #e0c5ca;background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;color:#3d0d16}.picker button[aria-pressed=true]{background:#3d0d16;color:#fff;border-color:#3d0d16}
 .picker input{border:1px solid #e3e6e2;border-radius:999px;padding:6px 12px;font-size:14px;width:120px}
 .esc-modo button{background:#fff!important;color:#3d0d16!important;border-color:#fff!important}.esc-modo button[aria-pressed=true]{background:#d9a92a!important;color:#111!important;border-color:#d9a92a!important}
+.qd-dica{font-size:14px;color:var(--mute);margin:0 0 10px}
+.qd-sc{overflow-x:auto;background:#fff;color:#111;border-radius:16px;-webkit-overflow-scrolling:touch}
+.qd{display:grid;align-items:center;min-width:max-content;padding:0 8px 10px 0}
+.qd>*{min-height:30px}.qd-nm{position:sticky;left:0;z-index:2;background:#fff;padding:0 8px 0 12px;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center}
+.qd-top{z-index:3}.qd-dh{text-align:center;font-weight:700;font-size:13px;padding:8px 0 4px;line-height:1.1;color:#333}.qd-dh small{display:block;font-weight:500;font-size:10px;color:#888}
+.qd-dh.hj{background:#d9a92a;color:#3d0d16;border-radius:8px}.qd-dh.hj small{color:#3d0d16}.qd .fds{background:#faf6f6}
+.qd-sec{font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.qd-ev{background:#7986cb;color:#fff;border-radius:6px;font-size:11px;font-weight:600;padding:0 6px;margin:3px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:22px;display:flex;align-items:center;position:relative;z-index:1}
+.qd-tit{grid-column:1;position:sticky;left:0;z-index:2;background:#fff;font-family:Fraunces,serif;font-size:16px;color:#3d0d16;padding:14px 8px 4px 12px;min-height:0;border-top:1px solid #eee}
+.qd-tl{border-top:1px solid #eee;align-self:stretch}
+.qd-c{display:grid;place-items:center;height:30px}.qd-c.hj{background:#fbf1d6}.qd-c i{width:18px;height:18px;border-radius:50%;display:block}
+.qd-c.ed{cursor:pointer}.qd-c i.vz{width:8px;height:8px;background:#e6e1e1}.qd-c.ed:hover i.vz{width:18px;height:18px;background:#f0e6e6}.qd-c.salv{opacity:.4}
 .mes-e{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#fff;color:#111;border-radius:16px;overflow:hidden}
 .mes-e .dow{font-size:12px;color:#5f6661;text-align:center;padding:8px 0;border-bottom:1px solid #eee;font-weight:700}
 .mes-e .d{min-height:clamp(70px,12vw,130px);border-right:1px solid #f0ecec;border-bottom:1px solid #f0ecec;padding:5px;display:flex;flex-direction:column;gap:3px;cursor:pointer;font-size:11px;line-height:1.25}
@@ -417,12 +429,13 @@ body[data-mod=mapa]{--topo:#3f6e3c;--topo-ink:#fff;--topo-sub:#dcebd3;--topo-bt:
   <section id="v-fin-grupos" hidden><nav class="trilha" id="fg-trilha"></nav><div id="fg-box"></div></section>
   <section id="v-fin-geral" hidden><nav class="sub" id="fgeral-sub" aria-label="Abas do financeiro geral"></nav><div id="fgeral-box"></div></section>
   <section id="v-esc" hidden>
-    <div class="pay esc-modo" id="esc-modo" style="max-width:260px;margin-bottom:12px"><button data-v="semana" aria-pressed="true">Semana</button><button data-v="mes" aria-pressed="false">Mês</button></div>
+    <div class="pay esc-modo" id="esc-modo" style="max-width:360px;margin-bottom:12px"><button data-v="quadro" aria-pressed="true">Quadro</button><button data-v="semana" aria-pressed="false">Semana</button><button data-v="mes" aria-pressed="false">Mês</button></div>
     <div class="calbar"><button class="btn" id="esc-prev" aria-label="Anterior">‹</button><h2 id="esc-tit" style="min-width:9em"></h2><button class="btn" id="esc-next" aria-label="Próximo">›</button><button class="btn" id="esc-hoje">Hoje</button></div>
     <div class="row" style="margin:0 0 12px"><a class="btn pri" id="esc-zap" target="_blank" rel="noopener" href="#" style="display:inline-flex;align-items:center;text-decoration:none">Enviar escala do interno</a><button class="btn" id="esc-copiar">Copiar texto</button><button class="btn" id="esc-repetir">Repetir interno da semana anterior</button></div>
     <div class="msg" id="esc-msg" role="status"></div>
     <div class="semana" id="esc-dias"><p class="vazio">Carregando…</p></div>
     <div id="esc-mes" hidden></div>
+    <div id="esc-qd" hidden></div>
   </section>
   <section id="v-cal" hidden>
     <div class="calbar"><button class="btn" id="cal-prev" aria-label="Mês anterior">‹</button><h2 id="cal-tit"></h2><button class="btn" id="cal-next" aria-label="Próximo mês">›</button><button class="btn" id="cal-hoje">Hoje</button></div>
@@ -908,11 +921,15 @@ const DSEM=["dom","seg","ter","qua","qui","sex","sab"],DNOME=["Domingo","Segunda
 let escSeg=(()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d})(),escD=null,escEdit=null;
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const semAc=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-let escModo="semana",escMes=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})();
+let escModo="quadro",escMes=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})();
 $("esc-modo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;escModo=b.dataset.v;for(const x of b.parentNode.children)x.setAttribute("aria-pressed",x===b);
-  if(escModo==="mes")escMes=new Date(escSeg.getFullYear(),escSeg.getMonth(),1);abrirEsc()});
+  if(escModo!=="semana")escMes=new Date(escSeg.getFullYear(),escSeg.getMonth(),1);abrirEsc()});
 function iniGrade(){const d=new Date(escMes);d.setDate(1-((d.getDay()+6)%7));return d}
-async function abrirEsc(){const mes=escModo==="mes";$("esc-dias").hidden=mes;$("esc-mes").hidden=!mes;for(const id of["esc-zap","esc-copiar","esc-repetir"])$(id).hidden=mes;
+async function abrirEsc(){const qd=escModo==="quadro",mes=escModo==="mes"||qd;$("esc-dias").hidden=mes;$("esc-mes").hidden=escModo!=="mes";$("esc-qd").hidden=!qd;for(const id of["esc-copiar","esc-repetir"])$(id).hidden=mes;$("esc-zap").hidden=escModo==="mes";
+  if(qd){$("esc-tit").textContent=cap(MESES[escMes.getMonth()])+" "+escMes.getFullYear();$("esc-zap").textContent="Enviar escala da cozinha (próximos 7 dias)";$("esc-qd").innerHTML=`<p class="vazio" style="color:#fff">Carregando…</p>`;if(!mcp)return;
+    const fimM=new Date(escMes.getFullYear(),escMes.getMonth()+1,0);try{escD=(await mcp.callTool(SRV,"esc_dados",{ini:ymd(addD(escMes,-7)),fim:ymd(addD(fimM,8))},{cache:false})).payload;desenharQuadro()}
+    catch(e){$("esc-qd").innerHTML=`<p class="vazio" style="color:#fff">${esc(/Operação desconhecida/.test(e.message||"")?"Falta atualizar o código no Apps Script para as escalas.":erroTxt(e))}</p>`}return}
+  $("esc-zap").textContent="Enviar escala do interno";
   if(mes){$("esc-tit").textContent=cap(MESES[escMes.getMonth()])+" "+escMes.getFullYear();$("esc-mes").innerHTML=`<p class="vazio" style="color:#fff">Carregando…</p>`;if(!mcp)return;
     const g=iniGrade();try{escD=(await mcp.callTool(SRV,"esc_dados",{ini:ymd(addD(g,-1)),fim:ymd(addD(g,43))},{cache:false})).payload;desenharMes()}
     catch(e){$("esc-mes").innerHTML=`<p class="vazio" style="color:#fff">${esc(/Operação desconhecida/.test(e.message||"")?"Falta atualizar o código no Apps Script para as escalas.":erroTxt(e))}</p>`}return}
@@ -935,7 +952,7 @@ function desenharMes(){const g=iniGrade(),hj=ymd(new Date());let html=["Seg","Te
   $("esc-mes").innerHTML=`<div class="esc-leg"><span><b>I</b> interno</span><span><b>E</b> externo</span><span><b>G</b> gerência</span><span>Toque num dia para ver e editar a semana</span></div><div class="mes-e">${html}</div>`}
 $("esc-mes").addEventListener("click",e=>{const c=e.target.closest("[data-dia]");if(!c)return;const d=pd(c.dataset.dia);escSeg=addD(d,-((d.getDay()+6)%7));escModo="semana";
   for(const x of $("esc-modo").children)x.setAttribute("aria-pressed",x.dataset.v==="semana");abrirEsc()});
-function textoZap(){const ls=["*ESCALA*",""];for(let i=0;i<7;i++){const d=addD(escSeg,i),x=diaInfo(d);if(!x.cz.length)continue;ls.push(`*${DZAP[d.getDay()]}*`,...x.cz.map(n=>semAc(n).toUpperCase()),"")}return ls.length>2?ls.join("\n").trim():""}
+function textoZap(){const ls=["*ESCALA*",""];const ini0=escModo==="quadro"?(()=>{const h=new Date();h.setHours(0,0,0,0);return h})():escSeg;for(let i=0;i<7;i++){const d=addD(ini0,i),x=diaInfo(d);if(!x.cz.length)continue;ls.push(`*${DZAP[d.getDay()]}*`,...x.cz.map(n=>semAc(n).toUpperCase()),"")}return ls.length>2?ls.join("\n").trim():""}
 function desenharEsc(){const hj=ymd(new Date());let html="";
   for(let i=0;i<7;i++){const d=addD(escSeg,i),x=diaInfo(d),ed=escEdit===x.k;
     html+=`<div class="dia-c${x.k===hj?" hj":""}"><h3>${DNOME[d.getDay()]}<small>${d.getDate()}/${d.getMonth()+1}</small></h3>
@@ -956,8 +973,8 @@ $("esc-dias").addEventListener("click",async e=>{const t=e.target;
   try{await mcp.callTool(SRV,"esc_cozinha",{data:k,pessoas:ps},{cache:false});const c=escD.cozinha.find(c=>c.data===k);if(c)c.pessoas=ps;else escD.cozinha.push({data:k,pessoas:ps});escEdit=null;desenharEsc()}
   catch(err){$("esc-msg").textContent=erroTxt(err);$("esc-msg").className="msg err";sv.disabled=false;sv.textContent="Salvar"}});
 $("esc-dias").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".picker input")){e.preventDefault();const v=e.target.value.trim();if(!v)return;const b=document.createElement("button");b.type="button";b.textContent=cap(v);b.setAttribute("aria-pressed","true");e.target.before(b);e.target.value=""}});
-$("esc-prev").addEventListener("click",()=>{if(escModo==="mes")escMes=new Date(escMes.getFullYear(),escMes.getMonth()-1,1);else escSeg=addD(escSeg,-7);escEdit=null;abrirEsc()});
-$("esc-next").addEventListener("click",()=>{if(escModo==="mes")escMes=new Date(escMes.getFullYear(),escMes.getMonth()+1,1);else escSeg=addD(escSeg,7);escEdit=null;abrirEsc()});
+$("esc-prev").addEventListener("click",()=>{if(escModo!=="semana")escMes=new Date(escMes.getFullYear(),escMes.getMonth()-1,1);else escSeg=addD(escSeg,-7);escEdit=null;abrirEsc()});
+$("esc-next").addEventListener("click",()=>{if(escModo!=="semana")escMes=new Date(escMes.getFullYear(),escMes.getMonth()+1,1);else escSeg=addD(escSeg,7);escEdit=null;abrirEsc()});
 $("esc-hoje").addEventListener("click",()=>{const d=new Date();d.setHours(0,0,0,0);escSeg=addD(d,-((d.getDay()+6)%7));escMes=new Date(d.getFullYear(),d.getMonth(),1);abrirEsc()});
 $("esc-copiar").addEventListener("click",async()=>{const t=textoZap(),m=$("esc-msg");if(!t){m.textContent="Ninguém escalado na cozinha nesta semana.";m.className="msg err";return}try{await navigator.clipboard.writeText(t);m.textContent="Texto copiado.";m.className="msg ok"}catch{m.textContent=t;m.className="msg ok"}});
 $("esc-zap").addEventListener("click",e=>{if(!textoZap())e.preventDefault()});
@@ -965,6 +982,39 @@ $("esc-repetir").addEventListener("click",async()=>{const m=$("esc-msg"),b=$("es
   if(!vazios.length){m.textContent="Nada para copiar: os dias desta semana já têm gente, ou a semana anterior está vazia.";m.className="msg err";return}
   b.disabled=true;try{for(const[k,ps]of vazios){await mcp.callTool(SRV,"esc_cozinha",{data:k,pessoas:ps},{cache:false});escD.cozinha.push({data:k,pessoas:ps})}m.textContent=`Copiei ${vazios.length} dia(s) da semana anterior. Os dias que já tinham gente ficaram como estavam.`;m.className="msg ok";desenharEsc()}catch(err){m.textContent=erroTxt(err);m.className="msg err"}b.disabled=false});
 
+
+/* Escalas: quadro por pessoa */
+const CORES_P=["#1D9E75","#D85A30","#D4537E","#378ADD","#639922","#7F77DD","#BA7517","#0F6E56","#993556","#185FA5","#A32D2D","#5F5E5A"];
+let qdCor={};const corPessoa=n=>{const k=semAc(nomeBase(n));if(!(k in qdCor))qdCor[k]=Object.keys(qdCor).length;return CORES_P[qdCor[k]%CORES_P.length]};
+const nomeBase=n=>String(n).replace(/\s*\(.*\)$/,"").trim();
+function desenharQuadro(){const y=escMes.getFullYear(),m=escMes.getMonth(),nd=new Date(y,m+1,0).getDate(),hj=ymd(new Date());
+  const dias=[...Array(nd)].map((_,i)=>{const d=new Date(y,m,i+1);return{d,x:diaInfo(d)}});
+  const uniq=a=>[...new Set(a)];
+  const cz=uniq([...(escD.equipe||[]),...dias.flatMap(o=>o.x.cz)]).filter(Boolean);
+  const ex=uniq(dias.flatMap(o=>o.x.fixos.map(nomeBase))).filter(Boolean);
+  const gr=uniq(dias.flatMap(o=>o.x.ger)).filter(Boolean);
+  qdCor={};[...cz,...ex,...gr].forEach(corPessoa);
+  const col=i=>i+2;let h="",R=1;
+  h+=`<div class="qd-nm qd-top" style="grid-row:1;grid-column:1"></div>`+dias.map((o,i)=>{const k=o.x.k,w=o.d.getDay();return`<div class="qd-dh${k===hj?" hj":""}${w===0||w===6?" fds":""}" style="grid-row:1;grid-column:${col(i)}" ${k===hj?'id="qd-hoje"':""}><small>${["D","S","T","Q","Q","S","S"][w]}</small>${o.d.getDate()}</div>`}).join("");
+  const m0=new Date(y,m,1),m1=new Date(y,m+1,0),evs=[];
+  for(const e of escD.eventos){const ia=pd(e.ini),ib=pd(e.fim);if(ib<m0||ia>m1)continue;evs.push({t:e.titulo,a:ia<m0?1:ia.getDate(),b:ib>m1?nd:ib.getDate()})}
+  const linhas=[];for(const e of evs.sort((p,q)=>p.a-q.a)){let l=linhas.findIndex(r=>r<e.a);if(l<0){l=linhas.length;linhas.push(0)}linhas[l]=e.b;e.l=l}
+  for(let l=0;l<linhas.length;l++){R++;h+=`<div class="qd-nm qd-sec" style="grid-row:${R};grid-column:1">${l?"":"Eventos"}</div>`;for(const e of evs.filter(e=>e.l===l))h+=`<div class="qd-ev" style="grid-row:${R};grid-column:${col(e.a-1)} / ${col(e.b-1)+1}" title="${esc(e.t)}">${esc(e.t)}</div>`}
+  const sec=(tit,nomes,fn,edit)=>{if(!nomes.length)return"";R++;let r=`<div class="qd-tit" style="grid-row:${R};grid-column:1">${tit}</div><div class="qd-tl" style="grid-row:${R};grid-column:2 / ${nd+2}"></div>`;
+    for(const n of nomes){R++;const c=corPessoa(n);r+=`<div class="qd-nm" style="grid-row:${R};grid-column:1;color:${c}">${esc(n)}</div>`+dias.map((o,i)=>{const on=fn(o.x,n),w=o.d.getDay();
+      return`<div class="qd-c${o.x.k===hj?" hj":""}${w===0||w===6?" fds":""}${edit?" ed":""}" style="grid-row:${R};grid-column:${col(i)}" ${edit?`data-qd-k="${o.x.k}" data-qd-n="${esc(n)}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${esc(n)} ${o.d.getDate()}/${m+1}"`:""}>${on?`<i style="background:${c}"></i>`:edit?`<i class="vz"></i>`:""}</div>`}).join("")}return r};
+  h+=sec("Cozinha",cz,(x,n)=>x.cz.includes(n),true);
+  h+=sec("Externo",ex,(x,n)=>x.fixos.some(f=>nomeBase(f)===n),false);
+  h+=sec("Gerência",gr,(x,n)=>x.ger.includes(n),false);
+  $("esc-qd").innerHTML=`<p class="qd-dica">Toque num dia da cozinha pra escalar ou tirar a pessoa. Externo e gerência vêm das listas da escala.</p><div class="qd-sc" id="qd-sc"><div class="qd" style="grid-template-columns:96px repeat(${nd},30px)">${h}</div></div>`;
+  const sc=$("qd-sc"),hh=$("qd-hoje");if(hh)sc.scrollLeft=Math.max(0,hh.offsetLeft-140);
+  const t=textoZap();$("esc-zap").href=t?zap(t):"#";$("esc-zap").style.opacity=t?1:.5}
+async function qdToggle(el){const k=el.dataset.qdK,n=el.dataset.qdN;const atual=((escD.cozinha.find(c=>c.data===k)||{pessoas:[]}).pessoas).slice();
+  const i=atual.indexOf(n);i>=0?atual.splice(i,1):atual.push(n);el.classList.add("salv");
+  try{await mcp.callTool(SRV,"esc_cozinha",{data:k,pessoas:atual},{cache:false});const c=escD.cozinha.find(c=>c.data===k);if(c)c.pessoas=atual;else escD.cozinha.push({data:k,pessoas:atual});const sl=$("qd-sc").scrollLeft;desenharQuadro();$("qd-sc").scrollLeft=sl}
+  catch(err){el.classList.remove("salv");$("esc-msg").textContent=erroTxt(err);$("esc-msg").className="msg err"}}
+$("esc-qd").addEventListener("click",e=>{const c=e.target.closest("[data-qd-k]");if(c&&!c.classList.contains("salv"))qdToggle(c)});
+$("esc-qd").addEventListener("keydown",e=>{const c=e.target.closest("[data-qd-k]");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();qdToggle(c)}});
 /* Calendário */
 const TIPOS=[{k:"evento",l:"Eventos",c:"#7986cb"},{k:"consulta",l:"Consultas",c:"#b39ddb"},{k:"conta",l:"Contas e pagamentos",c:"#b5860f"},{k:"aniv",l:"Aniversários",c:"#039be5"},{k:"outro",l:"Outros",c:"#5f6661"}];
 const CORES={"1":"#7986cb","2":"#33b679","3":"#8e24aa","4":"#e67c73","5":"#f6bf26","6":"#f4511e","7":"#039be5","8":"#616161","9":"#3f51b5","10":"#0b8043","11":"#d50000"};
