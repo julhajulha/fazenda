@@ -340,6 +340,7 @@ body[data-mod=eve] main{--ink:#fff;--mute:rgb(255 255 255 / .8);--line:rgb(255 2
 .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}@media(min-width:700px){.gal{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 .gal button{position:relative;aspect-ratio:1;border:0;padding:0;background:#eceae4;border-radius:6px;overflow:hidden;cursor:pointer}
 .gal img{width:100%;height:100%;object-fit:cover;display:block}.gal button.sel::after{content:"✓";position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:#1d3a2c;color:#fff;display:grid;place-items:center;font-weight:700}.gal button.sel img{opacity:.7}
+.gal-sec{font-family:"DM Sans",sans-serif;font-size:15px;font-weight:700;margin:18px 0 8px;scroll-margin-top:12px}.gal-sec small,.gal-pastas small{color:#888;font-weight:400}
 .gal-pastas{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.gal-pastas button{border:1px solid #d9d6cf;background:#fff;border-radius:999px;padding:6px 14px;font-size:14px}
 .gv{position:fixed;inset:0;z-index:60;background:#0c0c0c;display:flex;flex-direction:column;color:#fff}.gv[hidden]{display:none}
 .gv-top{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}.gv-x{background:none;border:0;color:#fff;font-size:26px;width:44px;height:44px}
@@ -743,14 +744,20 @@ async function abrirGaleria(id,nome){const box=$("gal-box");galSel=null;$("gsel"
 function desenharGaleria(){const g=galAtual,box=$("gal-box");
   box.innerHTML=`<div class="gal-cab"><a data-galvolta>‹ ${galPilha.length?esc(galPilha[galPilha.length-1].nome):"Galerias"}</a><h2>${esc(g.nome)}</h2>${g.fotos.length?`<button class="btn" data-galsel>${galSel?"Cancelar":"Selecionar"}</button>`:""}<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="${esc(g.url)}">Abrir no Drive</a></div>
   ${g.pastas.length?`<div class="gal-pastas">${g.pastas.map(p=>`<button data-galp="${esc(p.id)}" data-nome="${esc(p.nome)}">📁 ${esc(p.nome)}</button>`).join("")}</div>`:""}
-  ${g.fotos.length?`<div class="gal">${g.fotos.map((f,i)=>`<button data-gf="${i}" class="${galSel&&galSel.has(i)?"sel":""}" aria-label="${esc(f.nome)}">${miniC.has(f.id)?`<img src="${miniC.get(f.id)}" alt="" loading="lazy">`:""}</button>`).join("")}</div>`:`<p class="vazio">Nenhuma foto nesta pasta.</p>`}`;
+  ${(()=>{if(!g.fotos.length)return`<p class="vazio">Nenhuma foto nesta pasta.</p>`;const secs=[];for(const[i,f]of g.fotos.entries()){const k=f.p||"";let sc=secs[secs.length-1];if(!sc||sc.k!==k){sc={k,is:[]};secs.push(sc)}sc.is.push(i)}
+    const multi=secs.length>1||secs[0].k;
+    return(multi?`<div class="gal-pastas">${secs.map((x,n)=>`<button data-galir="${n}">${esc(x.k||"Soltas")} <small>${x.is.length}</small></button>`).join("")}</div>`:"")+
+      secs.map((x,n)=>`${multi?`<h3 class="gal-sec" id="gsec-${n}">${esc(x.k||"Soltas")} <small>${x.is.length} fotos</small></h3>`:""}<div class="gal">${x.is.map(i=>{const f=g.fotos[i];return`<button data-gf="${i}" class="${galSel&&galSel.has(i)?"sel":""}" aria-label="${esc(f.nome)}">${miniC.get(f.id)?`<img src="${miniC.get(f.id)}" alt="">`:""}</button>`}).join("")}</div>`).join("")})()}`;
+  observaMinis();
   atualizaSel()}
-let miniOcupado=false;
-async function carregarMinis(){if(miniOcupado||!galAtual)return;miniOcupado=true;const g=galAtual;
-  try{while(galAtual===g){const falta=g.fotos.filter(f=>!miniC.has(f.id)).slice(0,12);if(!falta.length)break;
-      const r=(await mcp.callTool(SRV,"foto_mini",{ids:falta.map(f=>f.id)},{cache:false})).payload||{};
-      for(const f of falta){miniC.set(f.id,r[f.id]||"");if(galAtual!==g)break;const b=$("gal-box").querySelector(`[data-gf="${g.fotos.indexOf(f)}"]`);if(b&&r[f.id])b.innerHTML=`<img src="${r[f.id]}" alt="">`}}}
-  catch(e){toast(erroTxt(e))}miniOcupado=false}
+let miniFila=new Set(),miniAtivos=0,miniObs=null;
+function observaMinis(){if(miniObs)miniObs.disconnect();if(!galAtual)return;const g=galAtual;
+  miniObs=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const f=g.fotos[+e.target.dataset.gf];if(f&&!miniC.has(f.id))miniFila.add(f.id);miniObs.unobserve(e.target)}puxaMinis()},{rootMargin:"600px 0px"});
+  for(const b of $("gal-box").querySelectorAll(".gal [data-gf]")){const f=g.fotos[+b.dataset.gf];if(f&&!miniC.has(f.id))miniObs.observe(b)}}
+async function puxaMinis(){while(miniAtivos<3&&miniFila.size){const ids=[...miniFila].slice(0,8);ids.forEach(x=>miniFila.delete(x));miniAtivos++;
+    mcp.callTool(SRV,"foto_mini",{ids},{cache:false}).then(r=>{const p=r.payload||{};for(const id of ids){miniC.set(id,p[id]||"");if(!p[id]||!galAtual)continue;const i=galAtual.fotos.findIndex(f=>f.id===id);const b=i>=0&&$("gal-box").querySelector(`[data-gf="${i}"]`);if(b)b.innerHTML=`<img src="${p[id]}" alt="">`}})
+      .catch(e=>{ids.forEach(x=>miniC.delete(x));toast(erroTxt(e))}).finally(()=>{miniAtivos--;puxaMinis()})}}
+function carregarMinis(){observaMinis()}
 async function pegaGrande(f){if(grandeC.has(f.id))return grandeC.get(f.id);const r=(await mcp.callTool(SRV,"foto_grande",{id:f.id},{cache:false})).payload;
   const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   const file=new File([u],r.nome||"foto.jpg",{type:r.tipo||"image/jpeg"});const x={file,url:URL.createObjectURL(file)};grandeC.set(f.id,x);return x}
@@ -770,6 +777,7 @@ $("gal-box").addEventListener("click",e=>{const t=e.target;
   const gp=t.closest("[data-galp]");if(gp){galPilha.push({id:galAtual.id,nome:galAtual.nome});abrirGaleria(gp.dataset.galp,gp.dataset.nome);return}
   if(t.closest("[data-galvolta]")){const p=galPilha.pop();if(p)abrirGaleria(p.id,p.nome);else abrirGalerias();return}
   if(t.closest("[data-galsel]")){galSel=galSel?null:new Set();desenharGaleria();return}
+  const gi=t.closest("[data-galir]");if(gi){$("gsec-"+gi.dataset.galir)?.scrollIntoView({behavior:"smooth",block:"start"});return}
   const gf=t.closest("[data-gf]");if(gf){const i=+gf.dataset.gf;if(galSel){if(galSel.has(i))galSel.delete(i);else galSel.add(i);gf.classList.toggle("sel");atualizaSel()}else mostraFoto(i)}});
 $("gv-x").onclick=()=>{$("gv").hidden=true};$("gv-ant").onclick=()=>mostraFoto(gvI-1);$("gv-prox").onclick=()=>mostraFoto(gvI+1);
 $("gv-salvar").onclick=()=>compartilhar([galAtual.fotos[gvI]],true);$("gv-zap").onclick=()=>compartilhar([galAtual.fotos[gvI]],false);
