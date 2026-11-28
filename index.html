@@ -247,7 +247,7 @@ input.campo{width:100%;max-width:220px;min-height:40px;border:2px solid #b5860f;
 .qd-sec{font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .qd-ev{background:#7986cb;color:#fff;border-radius:6px;font-size:11px;font-weight:600;padding:0 6px;margin:3px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:22px;display:flex;align-items:center;position:relative;z-index:1}
 .qd-tit{grid-column:1;position:sticky;left:0;z-index:2;background:#fff;font-family:Fraunces,serif;font-size:16px;color:#3d0d16;padding:14px 8px 4px 12px;min-height:0;border-top:1px solid #eee}
-.qd-tl{border-top:1px solid #eee;align-self:stretch}
+.qd-tl{border-top:1px solid #eee;align-self:stretch}.qd>.qd-sep{min-height:12px;border-top:1px solid #eee;margin-top:8px;position:sticky;left:0}
 .qd-c{display:grid;place-items:center;height:30px}.qd-c.hj{background:#fbf1d6}.qd-c i{width:18px;height:18px;border-radius:50%;display:block}
 .qd-c.ed{cursor:pointer}.qd-c i.vz{width:8px;height:8px;background:#e6e1e1}.qd-c.ed:hover i.vz{width:18px;height:18px;background:#f0e6e6}.qd-c.salv{opacity:.4}
 .mes-e{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#fff;color:#111;border-radius:16px;overflow:hidden}
@@ -1000,13 +1000,13 @@ function desenharQuadro(){const y=escMes.getFullYear(),m=escMes.getMonth(),nd=ne
   for(const e of escD.eventos){const ia=pd(e.ini),ib=pd(e.fim);if(ib<m0||ia>m1)continue;evs.push({t:e.titulo,a:ia<m0?1:ia.getDate(),b:ib>m1?nd:ib.getDate()})}
   const linhas=[];for(const e of evs.sort((p,q)=>p.a-q.a)){let l=linhas.findIndex(r=>r<e.a);if(l<0){l=linhas.length;linhas.push(0)}linhas[l]=e.b;e.l=l}
   for(let l=0;l<linhas.length;l++){R++;h+=`<div class="qd-nm qd-sec" style="grid-row:${R};grid-column:1">${l?"":"Eventos"}</div>`;for(const e of evs.filter(e=>e.l===l))h+=`<div class="qd-ev" style="grid-row:${R};grid-column:${col(e.a-1)} / ${col(e.b-1)+1}" title="${esc(e.t)}">${esc(e.t)}</div>`}
-  const sec=(tit,nomes,fn,edit)=>{if(!nomes.length)return"";R++;let r=`<div class="qd-tit" style="grid-row:${R};grid-column:1">${tit}</div><div class="qd-tl" style="grid-row:${R};grid-column:2 / ${nd+2}"></div>`;
+  const sec=(tit,nomes,fn,edit)=>{if(!nomes.length)return"";R++;let r=tit?`<div class="qd-tit" style="grid-row:${R};grid-column:1">${tit}</div><div class="qd-tl" style="grid-row:${R};grid-column:2 / ${nd+2}"></div>`:`<div class="qd-sep" style="grid-row:${R};grid-column:1 / ${nd+2}"></div>`;
     for(const n of nomes){R++;const c=corPessoa(n);r+=`<div class="qd-nm" style="grid-row:${R};grid-column:1;color:${c}">${esc(n)}</div>`+dias.map((o,i)=>{const on=fn(o.x,n),w=o.d.getDay();
       return`<div class="qd-c${o.x.k===hj?" hj":""}${w===0||w===6?" fds":""}${edit?" ed":""}" style="grid-row:${R};grid-column:${col(i)}" ${edit?`data-qd-k="${o.x.k}" data-qd-n="${esc(n)}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${esc(n)} ${o.d.getDate()}/${m+1}"`:""}>${on?`<i style="background:${c}"></i>`:edit?`<i class="vz"></i>`:""}</div>`}).join("")}return r};
-  h+=sec("Cozinha",cz,(x,n)=>x.cz.includes(n),true);
-  h+=sec("Externo",ex,(x,n)=>x.fixos.some(f=>nomeBase(f)===n),false);
+  h+=sec("",cz,(x,n)=>x.cz.includes(n),true);
+  h+=sec("",ex,(x,n)=>x.fixos.some(f=>nomeBase(f)===n),false);
   h+=sec("Gerência",gr,(x,n)=>x.ger.includes(n),false);
-  $("esc-qd").innerHTML=`<p class="qd-dica">Toque num dia da cozinha pra escalar ou tirar a pessoa. Externo e gerência vêm das listas da escala.</p><div class="qd-sc" id="qd-sc"><div class="qd" style="grid-template-columns:96px repeat(${nd},30px)">${h}</div></div>`;
+  $("esc-qd").innerHTML=`<p class="qd-dica">Toque no pontinho cinza pra escalar a pessoa no dia, ou na bolinha pra tirar.</p><div class="qd-sc" id="qd-sc"><div class="qd" style="grid-template-columns:96px repeat(${nd},30px)">${h}</div></div>`;
   const sc=$("qd-sc"),hh=$("qd-hoje");if(hh)sc.scrollLeft=Math.max(0,hh.offsetLeft-140);
   const t=textoZap();$("esc-zap").href=t?zap(t):"#";$("esc-zap").style.opacity=t?1:.5}
 async function qdToggle(el){const k=el.dataset.qdK,n=el.dataset.qdN;const atual=((escD.cozinha.find(c=>c.data===k)||{pessoas:[]}).pessoas).slice();
