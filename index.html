@@ -1223,7 +1223,8 @@ function celulas(V,E,O){const nc=Math.max(0,...V.map(r=>r.length));const cols=[]
   return V.map((r,i)=>cols.map(j=>({i,j,v:String(r[j]??"").trim(),e:!!(E[i+","+j]||{}).e,n:!!(E[i+","+j]||{}).n})))}
 function vazia(r){return!r.some(c=>c.v||c.e)}
 function porLinhas(b){const out=[];let cur=[];for(const r of b){if(vazia(r)){if(cur.length)out.push(cur);cur=[]}else cur.push(r)}if(cur.length)out.push(cur);return out}
-function porColunas(b){const w=b[0].length,usada=Array.from({length:w},(_,k)=>b.some(r=>r[k].v||r[k].e)),out=[];let ini=-1;
+const COD_RE=/^[0-9a-f]{6,8}$/;
+function porColunas(b){const w=b[0].length,usada=Array.from({length:w},(_,k)=>{const vs=b.map(r=>r[k].v).filter(Boolean);if(vs.length&&vs.every(v=>COD_RE.test(v)))return false;return b.some(r=>r[k].v||r[k].e)}),out=[];let ini=-1;
   for(let k=0;k<=w;k++){if(k<w&&usada[k]){if(ini<0)ini=k}else if(ini>=0){out.push(b.map(r=>r.slice(ini,k)));ini=-1}}return out}
 function blocos(G,prof=0){const res=[];for(const a of porLinhas(G))for(const b of porColunas(a)){const sub=porLinhas(b);
     if(prof<4&&(sub.length>1||porColunas(b).length>1))res.push(...blocos(b,prof+1));else res.push(b)}return res}
