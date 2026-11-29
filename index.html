@@ -1218,9 +1218,10 @@ const MES_RE=/^(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)/i;
 const vnum=v=>{const s=String(v??"").trim();if(!s||s==="-")return null;if(!/^-?\s*(R\$\s*)?-?[\d.]+(,\d+)?\s*%?$/.test(s.replace(/R\$\s?-/,"-R$ ")))return null;const n=parseFloat(s.replace(/R\$|\s|%/g,"").replace(/\./g,"").replace(",","."));return isNaN(n)?null:n};
 const compacto=n=>{const a=Math.abs(n);return(n<0?"-":"")+(a>=1e6?(a/1e6).toFixed(1).replace(".",",")+"mi":a>=1e3?(a/1e3).toFixed(a>=1e4?0:1).replace(".",",")+"k":String(Math.round(a)))};
 const negCls=v=>{const n=vnum(v);return n!==null&&n<0?" neg":""};
-function celulas(V,E,O){const nc=Math.max(0,...V.map(r=>r.length));const cols=[];
-  for(let j=0;j<nc;j++){if(!O.includes(j))cols.push(j)}
-  return V.map((r,i)=>cols.map(j=>({i,j,v:String(r[j]??"").trim(),e:!!(E[i+","+j]||{}).e,n:!!(E[i+","+j]||{}).n})))}
+function celulas(V,E,O){const nc=Math.max(0,...V.map(r=>r.length));const cols=[],sep=new Set();
+  for(let j=0;j<nc;j++){if(!O.includes(j)){cols.push(j);continue}
+    const vs=V.map(r=>String(r[j]??"").trim()).filter(Boolean);if(vs.every(v=>/^[0-9a-f]{6,8}$/.test(v))){cols.push(j);sep.add(j)}}
+  return V.map((r,i)=>cols.map(j=>sep.has(j)?{i,j,v:"",e:false,n:false}:({i,j,v:String(r[j]??"").trim(),e:!!(E[i+","+j]||{}).e,n:!!(E[i+","+j]||{}).n})))}
 function vazia(r){return!r.some(c=>c.v||c.e)}
 function porLinhas(b){const out=[];let cur=[];for(const r of b){if(vazia(r)){if(cur.length)out.push(cur);cur=[]}else cur.push(r)}if(cur.length)out.push(cur);return out}
 const COD_RE=/^[0-9a-f]{6,8}$/;
