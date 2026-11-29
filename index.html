@@ -1391,7 +1391,7 @@ let orc=(()=>{try{return{...ORC0,...JSON.parse(localStorage.getItem("orc")||"{}"
 const dBR=s=>s?s.split("-").reverse().join("/"):"";
 function abrirOrc(){if(orc.id&&(orc.st==="Fechado"||orc.ev)&&!opcoesES&&typeof mcp!=="undefined"&&mcp){mcp.callTool(SRV,"fin_opcoes",{},{cache:false}).then(r=>{opcoesES=r.payload;abrirOrc()}).catch(()=>{})}const f=$("orc-f"),o=orc,n=(k,l,ex="")=>`<div><label for="o-${k}">${l}</label><input id="o-${k}" data-o="${k}" type="number" min="0" step="any" inputmode="decimal" value="${esc(o[k])}"${ex}></div>`;
   f.innerHTML=`<h3>Grupo</h3><div class="orc-g"><div style="grid-column:1/-1"><label for="o-grupo">Nome do grupo</label><input id="o-grupo" data-o="grupo" value="${esc(o.grupo)}" placeholder="ex.: Retiro de yoga da Ana"></div>
-  <div><label for="o-ini">Chegada</label><input id="o-ini" data-o="ini" type="date" value="${esc(o.ini)}"></div><div><label for="o-fim">Saída</label><input id="o-fim" data-o="fim" type="date" value="${esc(o.fim)}"></div>${n("diarias","Diárias")}</div>
+  <div><label for="o-ini">Chegada</label><input id="o-ini" data-o="ini" type="date" value="${esc(o.ini)}"></div><div><label for="o-fim">Saída</label><input id="o-fim" data-o="fim" type="date" value="${esc(o.fim)}"${o.ini?` min="${esc(o.ini)}"`:""}></div>${n("diarias","Diárias")}</div>
   <h3>Pavilhão</h3><div class="orc-g">${n("diaria","Diária por pessoa (R$)")}${n("ad","Adultos (13+)")}${n("c712","Crianças 7 a 12 (50%)")}${n("c06","Crianças até 6 (grátis)")}${n("soz","Sozinhos no quarto (+50%)")}</div>
   <div class="rapido">${[[360,"R$ 360"],[400,"R$ 400 (yoga 2027)"],[560,"R$ 560 (Ano Novo)"]].map(([v,l])=>`<button type="button" data-dv="${v}" aria-pressed="${+o.diaria===v}">${l}</button>`).join("")}</div>
   <label class="ck"><input type="checkbox" data-o="ref"${o.ref?" checked":""}> A diária já inclui as 3 refeições</label>
@@ -1447,6 +1447,9 @@ function calcOrc(){const r=contaOrc(),box=$("orc-r");try{localStorage.setItem("o
   $("o-copiar").onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast("Orçamento copiado")}catch{toast("Não consegui copiar")}}}
 $("orc-f").addEventListener("input",e=>{const t=e.target;
   if(t.dataset.o){const k=t.dataset.o;orc[k]=t.type==="checkbox"?t.checked:t.value;
+    const maisDias=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+    if(k==="ini"&&orc.ini){$("o-fim").min=orc.ini;if(!orc.fim||orc.fim<=orc.ini){orc.fim=maisDias(orc.ini,Math.max(1,+orc.diarias||2));$("o-fim").value=orc.fim}}
+    if(k==="diarias"&&orc.ini&&+orc.diarias>0){orc.fim=maisDias(orc.ini,+orc.diarias);$("o-fim").value=orc.fim}
     if((k==="ini"||k==="fim")&&orc.ini&&orc.fim){const n=Math.round((new Date(orc.fim)-new Date(orc.ini))/864e5);if(n>0){orc.diarias=n;$("o-diarias").value=n}}
     if(t.type==="checkbox"){abrirOrc();return}calcOrc();if(k==="ev")pagPuxa().then(calcOrc);return}
   if(t.dataset.casa){const k="c_"+t.dataset.casa,c=orc[k]=orc[k]||{on:false,ad:2,cr:0,ref:false};c[t.dataset.f]=t.type==="checkbox"?t.checked:t.value;if(t.type==="checkbox")abrirOrc();else calcOrc()}});
