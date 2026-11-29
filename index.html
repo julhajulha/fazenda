@@ -1633,7 +1633,7 @@ function renderVendas(){
   const vs=vendas.filter(v=>(!ev||v.ev===ev)&&(!pr||String(v.prod).toUpperCase()===pr)&&(!fp||v.forma===fp)&&(!q||sem(v.nome+" "+v.cli).includes(q)));
   let T=0,F=0,P=0,I=0;for(const v of vs){T+=v.t;F+=v.vf;P+=v.vp;I+=v.q}
   $("vk-tot").textContent=brl(T);$("vk-faz").textContent=brl(F);$("vk-prod").textContent=brl(P);$("vk-it").textContent=I;
-  const rowsOk=new Set(vs.map(v=>v.row)),gs=agrupar(porPagamento(vendas)).filter(g=>g.itens.some(v=>rowsOk.has(v.row))),mostra=gs.slice().reverse().slice(0,150);
+  const rowsOk=new Set(vs.map(v=>v.row)),gs=porPessoa(vendas).filter(g=>g.itens.some(v=>rowsOk.has(v.row))),mostra=gs.slice().reverse().slice(0,150);
   $("vd-list").innerHTML=mostra.length?mostra.map(g=>cartaoVenda(g,true,pr)).join(""):`<p class="vazio">Nenhuma venda com esses filtros.</p>`;
   $("vd-nota").textContent=(gs.length>150?`Mostrando as 150 vendas mais recentes de ${gs.length}. Os totais somam todas. `:`${gs.length} ${gs.length===1?"venda":"vendas"}. `)+"Nas vendas antigas sem nome do cliente, cada produto aparece separado."}
 /* Ordem de pagamento: P = código de quando foi pago (venda direta = hora da venda; conta = hora em que fechou). Contas ainda abertas ficam no topo. */
@@ -1641,9 +1641,16 @@ function pagoCod(){return"P"+Date.now().toString(36).toUpperCase()}
 const cod36=c=>{const n=parseInt(String(c||"").slice(1),36);return isNaN(n)?0:n};
 function quandoPago(v){if(v.forma==="CONTA")return Infinity;if(v.pg)return cod36(v.pg);if(v.id)return cod36(v.id);return 0}
 function porPagamento(vs){return vs.map((v,i)=>({v,i,w:quandoPago(v)})).sort((a,b)=>a.w-b.w||a.i-b.i).map(x=>x.v)}
+/* Junta tudo da mesma pessoa no mesmo evento num cartão só (conta aberta fica à parte). Ordem: pelo último pagamento da pessoa. */
+function porPessoa(vs){const o=porPagamento(vs),pos=new Map(o.map((v,i)=>[v,i])),m=new Map(),gs=[];
+  for(const g of agrupar(o.filter(v=>!v.cli)))gs.push(g);
+  for(const v of o){if(!v.cli)continue;const k=[v.cli,v.ev,v.forma==="CONTA"?"conta":"pago"].join("|");let g=m.get(k);
+    if(!g){g={k,itens:[],t:0,data:v.data,cli:v.cli,ev:v.ev,fs:[]};m.set(k,g);gs.push(g)}g.itens.push(v);g.t+=v.t;if(v.forma&&!g.fs.includes(v.forma))g.fs.push(v.forma)}
+  for(const g of gs){if(g.fs){g.forma=g.fs.join(" + ")}g.o=Math.max(...g.itens.map(v=>pos.get(v)))}
+  return gs.sort((a,b)=>a.o-b.o)}
 function agrupar(vs){const gs=[];for(const v of vs){const k=v.pg&&v.forma!=="CONTA"?"pg:"+v.pg+"|"+v.cli:v.id?"id:"+v.id:v.cli?[v.data,v.cli,v.ev,v.forma].join("|"):"r"+v.row,g=gs[gs.length-1];
     if(g&&g.k===k&&(v.id||v.row===g.itens[g.itens.length-1].row+1)){g.itens.push(v);g.t+=v.t}else gs.push({k,itens:[v],t:v.t,data:v.data,cli:v.cli,ev:v.ev,forma:v.forma})}return gs}
-function cartaoVenda(g,info,pr){const p0=g.forma!=="CONTA"&&g.itens[0].pg?new Date(cod36(g.itens[0].pg)):null,d=p0?String(p0.getDate()).padStart(2,"0")+"/"+String(p0.getMonth()+1).padStart(2,"0"):String(g.data).slice(0,5);
+function cartaoVenda(g,info,pr){const ul=g.itens[g.itens.length-1],p0=ul.forma!=="CONTA"&&ul.pg?new Date(cod36(ul.pg)):null,d=p0?String(p0.getDate()).padStart(2,"0")+"/"+String(p0.getMonth()+1).padStart(2,"0"):String(g.data).slice(0,5);
   return`<div class="vg"><div class="vg-t"><b>${esc(g.cli?cap(g.cli):"Sem nome")}</b><span>${[d,info&&g.ev?cap(g.ev):"",g.forma?cap(g.forma):""].filter(Boolean).map(esc).join(" · ")}</span></div>
   <ul>${g.itens.map(v=>`<li${pr&&String(v.prod).toUpperCase()===pr?' class="hl"':""}><span class="q">${v.q}</span><span class="nm">${esc(cap(v.nome))}</span><span class="vl">${brl(v.t)}</span></li>`).join("")}</ul>
   <div class="vg-f"><b>Total ${brl(g.t)}</b><button class="btn del" data-rows="${g.itens.map(v=>v.row).join(",")}">Excluir</button></div></div>`}
@@ -1864,7 +1871,7 @@ $("evento").addEventListener("change",renderResumo);
 function renderResumo(){const ev=$("evento").value;$("r-tit").textContent="Vendas · "+cap(ev||"");
   const vs=vendas.filter(v=>v.ev===ev);let T=0,F=0,P=0,I=0;for(const v of vs){T+=v.t;F+=v.vf;P+=v.vp;I+=v.q}
   $("k-tot").textContent=brl(T);$("k-faz").textContent=brl(F);$("k-prod").textContent=brl(P);$("k-it").textContent=I;
-  const gs=agrupar(porPagamento(vs));$("ult").innerHTML=gs.length?gs.slice(-8).reverse().map(g=>cartaoVenda(g,false)).join(""):`<p class="vazio">Nenhuma venda lançada nesse evento ainda.</p>`}
+  const gs=porPessoa(vs);$("ult").innerHTML=gs.length?gs.slice(-8).reverse().map(g=>cartaoVenda(g,false)).join(""):`<p class="vazio">Nenhuma venda lançada nesse evento ainda.</p>`}
 async function carregarVendas(){try{const rs=await ler("'ENTRADAS E SAIDAS'!B4:P3000");
   vendas=rs.map((r,i)=>({r,row:4+i})).filter(x=>String(x.r[1]).toUpperCase()==="SAIDA").map(({r,row})=>({row,data:r[0]||"",nome:r[2],q:num(r[3]),t:num(r[5]),prod:r[6]||"",vp:num(r[7]),vf:num(r[8]),pago:String(r[9]||"").trim(),cli:r[10]||"",ev:r[11]||"",forma:String(r[12]||"").toUpperCase(),id:String(r[13]||""),pg:String(r[14]||"")}));
   renderResumo();renderRepasses();avisoConta();if(produtos.length)renderGrid();if(sub==="contas")renderContas();if(sub==="vendas")renderVendas();if(sub==="porprodutor")renderPP();if(sub==="analise")renderAn()}catch(e){$("ult").innerHTML=`<p class="vazio">${esc(erroTxt(e))}</p>`;$("rep").innerHTML=`<p class="vazio">${esc(erroTxt(e))}</p>`}}
