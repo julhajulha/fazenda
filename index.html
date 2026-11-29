@@ -379,6 +379,7 @@ body[data-mod=mapa]{--topo:#3f6e3c;--topo-ink:#fff;--topo-sub:#dcebd3;--topo-bt:
 .ho-pn h3{margin:0 0 6px}.ho-dica{color:#5f6661;font-size:14px;margin:0 0 8px}.ho-cab{display:flex;align-items:center;gap:8px}.ho-cab h3{flex:1;font-size:22px}.ho-cab .btn{min-height:34px;padding:0 12px;font-size:14px}
 .ho-agora{margin:4px 0 10px;color:#27500A}.ho-bts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.ho-bts .btn{min-height:38px;padding:0 12px;font-size:14px}
 .ho-at .tg{display:inline-block;width:auto;height:auto;font-style:normal;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600;margin-right:4px;vertical-align:1px}.ho-at em{font-style:normal;font-weight:500;color:#5f6661}
+.sd-k .kpi b.neg{color:#b3261e}.sd-tot{background:#1d3a2c!important}.sd-tot span,.sd-tot b{color:#fff!important}.sd-tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}.sd-dinheiro{background:#f3ead2;color:#6b4e10}.sd-conta{background:#e3efe6;color:#1d3a2c}.sd-apl{background:#e6e9f5;color:#3f4a8a}#sd-onde-w[hidden],#sd-desc-w[hidden]{display:none}
 .ho-at .ho-fts{display:flex!important;flex-wrap:wrap;gap:5px;margin-top:7px}.ho-at .ho-fts button{width:72px;height:72px;flex:none}#ho-gal .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#ho-gal .gal button{aspect-ratio:1;border:0;padding:0;background:#e8ece6;border-radius:6px;overflow:hidden;cursor:pointer}#ho-gal .gal img{width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:700px){.ho-plan{overflow-x:auto;-webkit-overflow-scrolling:touch}.ho-svg{width:640px;max-width:none}}
 .mapa-scroll{border-radius:16px}.so-cel{display:none}@media(max-width:700px){.mapa-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:4px 16px 8px;border-radius:0}.mapa-fig{width:760px}.so-cel{display:inline}}
@@ -460,7 +461,7 @@ body[data-mod=mapa]{--topo:#3f6e3c;--topo-ink:#fff;--topo-sub:#dcebd3;--topo-bt:
   <div class="dlg" id="ev-dlg" role="dialog" aria-modal="true" aria-labelledby="ev-tit"><div class="dbox" style="text-align:left"><span class="evtag" id="ev-tag"></span><h2 id="ev-tit" style="margin:8px 0"></h2><p id="ev-quando" class="status"></p><div id="ev-desc" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0"></div><div class="row" id="ev-acoes"></div><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" id="ev-fechar">Fechar</button></div></div></div>
   <section id="v-lojinha" hidden>
     <p class="status"><i class="dot" id="dot"></i><span id="st">Conectando à planilha LOJINHA…</span></p>
-    <nav class="sub" id="sub" aria-label="Partes da lojinha"><button data-s="caixa" aria-current="page">Caixa</button><button data-s="vendas">Vendas</button><button data-s="contas">Contas abertas</button><button data-s="dinheiro">Caixa dinheiro</button><button data-s="porprodutor">Por produtor</button><button data-s="analise">Análise</button><button data-s="repasses">Repasses</button><button data-s="produtos">Produtos</button><button data-s="fornecedores">Fornecedores</button><button data-s="eventos">Eventos</button><button data-s="estoque">Estoque</button><button data-s="balanco">Balanço mensal</button><button data-s="resumo">Resumo</button></nav>
+    <nav class="sub" id="sub" aria-label="Partes da lojinha"><button data-s="caixa" aria-current="page">Caixa</button><button data-s="vendas">Vendas</button><button data-s="contas">Contas abertas</button><button data-s="dinheiro">Saldos</button><button data-s="porprodutor">Por produtor</button><button data-s="analise">Análise</button><button data-s="repasses">Repasses</button><button data-s="produtos">Produtos</button><button data-s="fornecedores">Fornecedores</button><button data-s="eventos">Eventos</button><button data-s="estoque">Estoque</button><button data-s="balanco">Balanço mensal</button><button data-s="resumo">Resumo</button></nav>
     <div data-sv="caixa">
     <div class="caixa">
       <div>
@@ -528,17 +529,18 @@ body[data-mod=mapa]{--topo:#3f6e3c;--topo-ink:#fff;--topo-sub:#dcebd3;--topo-bt:
     </div>
     <div data-sv="dinheiro" hidden>
     <section class="resumo">
-      <h2>Caixa dinheiro</h2>
-      <p class="status" style="margin:4px 0 0">Dinheiro em espécie da lojinha, separado da fazenda (aba CAIXA DINHEIRO).</p>
-      <div class="kpis"><div class="kpi"><span>Saldo em caixa</span><b id="cx-saldo">—</b></div></div>
+      <h2>Saldos da lojinha</h2>
+      <p class="status" style="margin:4px 0 0">Dinheiro em espécie (aba CAIXA DINHEIRO), conta e aplicação (aba CONTA E APLICAÇÃO). Vendas e repasses no Pix entram sozinhos na conta.</p>
+      <div class="kpis sd-k"><div class="kpi"><span>Dinheiro</span><b id="cx-saldo">—</b></div><div class="kpi"><span>Conta</span><b id="sd-conta">—</b></div><div class="kpi"><span>Aplicação</span><b id="sd-apl">—</b></div><div class="kpi sd-tot"><span>Total</span><b id="sd-tot">—</b></div></div>
       <div class="mov">
-        <table class="stack"><thead><tr><th>Data</th><th>Descrição</th><th>Evento</th><th class="n">Valor</th></tr></thead><tbody id="cx-list"><tr><td colspan="4" class="vazio">Carregando…</td></tr></tbody></table>
-        <form class="form" id="cx-form"><h3>Lançar no caixa</h3>
-          <label for="cx-tipo">Tipo</label><select id="cx-tipo"><option value="SAIDA">Saída (tirei dinheiro)</option><option value="ENTRADA">Entrada (coloquei dinheiro)</option></select>
-          <label for="cx-desc">Descrição</label><input id="cx-desc" type="text" placeholder="Ex.: troco, depósito no banco" autocomplete="off">
-          <label for="cx-val">Valor</label><input id="cx-val" type="text" inputmode="decimal" placeholder="0,00">
-          <button class="go" id="cx-go" type="submit" style="background:var(--cacau)">Lançar</button>
-          <div class="msg" id="cx-msg" role="status"></div>
+        <table class="stack"><thead><tr><th>Data</th><th>Onde</th><th>Descrição</th><th class="n">Valor</th></tr></thead><tbody id="cx-list"><tr><td colspan="4" class="vazio">Carregando…</td></tr></tbody></table>
+        <form class="form" id="sd-form"><h3>Movimentar</h3>
+          <label for="sd-op">O que foi</label><select id="sd-op"><option value="repfaz">Repasse pra fazenda</option><option value="aplicar">Aplicar (conta → aplicação)</option><option value="resgatar">Resgatar (aplicação → conta)</option><option value="depositar">Depositar dinheiro na conta</option><option value="sacar">Sacar da conta</option><option value="saida">Outra saída</option><option value="entrada">Outra entrada</option><option value="ajuste">Conferir saldo (corrigir)</option></select>
+          <div id="sd-onde-w"><label for="sd-onde">De onde</label><select id="sd-onde"><option value="CONTA">Conta</option><option value="DINHEIRO">Dinheiro</option><option value="APLICAÇÃO">Aplicação</option></select></div>
+          <div id="sd-desc-w"><label for="sd-desc">Descrição</label><input id="sd-desc" type="text" placeholder="Opcional" autocomplete="off"></div>
+          <label for="sd-val" id="sd-val-l">Valor</label><input id="sd-val" type="text" inputmode="decimal" placeholder="0,00">
+          <button class="go" id="sd-go" type="submit" style="background:var(--cacau)">Lançar</button>
+          <div class="msg" id="sd-msg" role="status"></div>
         </form>
       </div>
     </section>
@@ -725,6 +727,7 @@ async function registrar(){if(enviando||!cart.length||!mcp)return;enviando=true;
   try{await mcp.callTool(SRV,"append_values",{spreadsheetId:SHEET,range:"'ENTRADAS E SAIDAS'!B3:P3",values:rows},{cache:false});
     if(fm==="DINHEIRO"){try{await lancarCaixa("ENTRADA",`Venda lojinha${cli?" — "+cli:""}: `+rows.map(r=>r[3]+" "+r[2]).join(", "),T0,ev)}
       catch(e){msg("Venda registrada, mas não entrou no CAIXA DINHEIRO: "+erroTxt(e)+" Lance à mão no caixa.","err");cart=[];renderCart();renderGrid();carregarVendas();enviando=false;$("d-ok").disabled=false;$("go").textContent=goTxt();return}}
+    if(fm==="PIX")await pixConta("ENTRADA",`Venda lojinha Pix${cli?" — "+cli:""}: `+rows.map(r=>r[3]+" "+r[2]).join(", "),T0,ev);
     const fal=await baixarEstoque(rows.map(r=>({nome:r[2],q:r[3]})),1);
     const T=rows.reduce((s,r)=>s+r[5],0);if(fal.length){msg("Venda registrada, mas não consegui baixar o estoque de: "+fal.map(cap).join(", ")+". Ajuste na aba Estoque.","err")}else msg(fm==="CONTA"?`${brl(T)} na conta de ${cap(cli)}.`:`Venda de ${brl(T)} em ${fm==="PIX"?"Pix":"dinheiro"} registrada (${rows.length} ${rows.length>1?"itens":"item"}).`,"ok");
     cart=[];$("cliente").value="";renderCart();renderGrid();carregarVendas();
@@ -1007,6 +1010,7 @@ $("contas").addEventListener("click",async e=>{const b=e.target.closest("button"
   fecharConta(c,"DINHEIRO",b)});
 async function fecharConta(c,fm,b){if(b)b.disabled=true;
   try{const pgc=pagoCod();for(const v of c.itens)await mcp.callTool(SRV,"update_values",{spreadsheetId:SHEET,range:`'ENTRADAS E SAIDAS'!N${v.row}:P${v.row}`,values:[[fm,v.id||"",pgc]]},{cache:false});
+    if(fm==="PIX")await pixConta("ENTRADA",`Conta fechada Pix — ${c.cli}: `+c.itens.map(v=>v.q+" "+v.nome).join(", "),c.t,c.ev);
     if(fm==="DINHEIRO"){try{await lancarCaixa("ENTRADA",`Conta fechada — ${c.cli}: `+c.itens.map(v=>v.q+" "+v.nome).join(", "),c.t,c.ev)}catch(err){msg("Conta fechada, mas não entrou no CAIXA DINHEIRO: "+erroTxt(err),"err")}}
     toast(`Conta de ${cap(c.cli)} fechada (${brl(c.t)})`);carregarVendas()}
   catch(err){toast(erroTxt(err));carregarVendas()}}
@@ -1621,6 +1625,7 @@ async function delClick(e){const b=e.target.closest(".del");if(!b||!mcp||!b.data
     await mcp.callTool(SRV,"update_spreadsheet",{spreadsheetId:SHEET,requests:req},{cache:false});
     const T=vs.reduce((s,v)=>s+v.t,0),v0=vs[0];
     if(v0.forma==="DINHEIRO"){try{await lancarCaixa("SAIDA",`ESTORNO VENDA EXCLUÍDA: ${vs.map(v=>v.q+" "+v.nome).join(", ")}${v0.cli?" — "+v0.cli:""}`,T,v0.ev)}catch(err){msg("Venda excluída, mas o estorno não entrou no CAIXA DINHEIRO: "+erroTxt(err),"err")}}
+    if(v0.forma==="PIX")await pixConta("SAIDA",`ESTORNO VENDA EXCLUÍDA (PIX): ${vs.map(v=>v.q+" "+v.nome).join(", ")}${v0.cli?" — "+v0.cli:""}`,T,v0.ev);
     await baixarEstoque(vs.map(v=>({nome:v.nome,q:v.q})),-1);
     msg(`Venda excluída (${brl(T)}). O estoque voltou.`,"ok");carregarVendas()
   }catch(err){msg(erroTxt(err)+" Confira na planilha se as linhas saíram.","err");carregarVendas()}}
@@ -1820,17 +1825,42 @@ async function baixarEstoque(itens,sinal){const falhas=[];for(const {nome,q} of 
 $("es-q").addEventListener("input",renderEstoque);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-reload]");if(b&&RO[b.dataset.reload])RO[b.dataset.reload]()});
 
-/* Caixa dinheiro */
+/* Saldos: caixa dinheiro, conta e aplicação */
+const CA="'CONTA E APLICAÇÃO'";let sdS={DINHEIRO:0,CONTA:0,"APLICAÇÃO":0};
 async function lancarCaixa(tipo,desc,valor,ev){const v=tipo==="SAIDA"?-Math.abs(valor):Math.abs(valor);
   await mcp.callTool(SRV,"append_values",{spreadsheetId:SHEET,range:"'CAIXA DINHEIRO'!B2:F2",values:[[hoje(),tipo,desc,v,ev||""]]},{cache:false});carregarCaixa()}
-async function carregarCaixa(){try{const rs=(await ler("'CAIXA DINHEIRO'!B3:F2000")).filter(r=>r[0]||r[2]);
-  const saldo=rs.reduce((s,r)=>s+num(r[3]),0);$("cx-saldo").textContent=brl(saldo);
-  $("cx-list").innerHTML=rs.length?rs.slice(-10).reverse().map(r=>{const v=num(r[3]);return`<tr><td>${esc(r[0])}</td><td>${esc(r[2])}</td><td>${esc(cap(r[4]||""))}</td><td class="n${v<0?" neg":""}">${brl(v)}</td></tr>`}).join("")
-    :`<tr><td colspan="4" class="vazio">Nenhum movimento no caixa ainda.</td></tr>`}catch(e){$("cx-list").innerHTML=`<tr><td colspan="4" class="vazio">${esc(erroTxt(e))}</td></tr>`}}
-$("cx-form").addEventListener("submit",async e=>{e.preventDefault();const val=num($("cx-val").value),desc=$("cx-desc").value.trim();const m=$("cx-msg");
-  if(!(val>0)||!desc){m.textContent="Preencha descrição e valor.";m.className="msg err";return}if(!mcp)return;
-  $("cx-go").disabled=true;try{await lancarCaixa($("cx-tipo").value,desc.toUpperCase(),val,$("evento").value);m.textContent="Lançado no caixa.";m.className="msg ok";$("cx-desc").value="";$("cx-val").value=""}
-  catch(err){m.textContent=erroTxt(err);m.className="msg err"}$("cx-go").disabled=false});
+async function lancarConta(conta,tipo,desc,valor,ev){const v=tipo==="SAIDA"?-Math.abs(valor):Math.abs(valor);
+  await mcp.callTool(SRV,"append_values",{spreadsheetId:SHEET,range:CA+"!B2:G2",values:[[hoje(),conta,tipo,desc,v,ev||""]]},{cache:false});carregarCaixa()}
+const lancarEm=(onde,tipo,desc,valor,ev)=>onde==="DINHEIRO"?lancarCaixa(tipo,desc,valor,ev):lancarConta(onde,tipo,desc,valor,ev);
+async function pixConta(tipo,desc,valor,ev){try{await lancarConta("CONTA",tipo,desc,valor,ev)}catch(e){msg("Registrado, mas não entrou na CONTA (aba CONTA E APLICAÇÃO): "+erroTxt(e),"err")}}
+async function carregarCaixa(){try{const[cx,ca]=await Promise.all([ler("'CAIXA DINHEIRO'!B3:F2000"),ler(CA+"!B3:G3000").catch(()=>[])]);
+  const mv=[];cx.filter(r=>r[0]||r[2]).forEach((r,i)=>mv.push({d:r[0],onde:"DINHEIRO",desc:r[2],v:num(r[3]),o:i}));
+  ca.filter(r=>r[0]||r[3]).forEach((r,i)=>mv.push({d:r[0],onde:String(r[1]||"").toUpperCase(),desc:r[3],v:num(r[4]),o:1e5+i}));
+  sdS={DINHEIRO:0,CONTA:0,"APLICAÇÃO":0};for(const m of mv)if(m.onde in sdS)sdS[m.onde]+=m.v;
+  const neg=(id,v)=>{$(id).textContent=brl(v);$(id).classList.toggle("neg",v<0)};
+  neg("cx-saldo",sdS.DINHEIRO);neg("sd-conta",sdS.CONTA);neg("sd-apl",sdS["APLICAÇÃO"]);neg("sd-tot",sdS.DINHEIRO+sdS.CONTA+sdS["APLICAÇÃO"]);
+  mv.sort((x,y)=>((toDate(x.d)||0)-(toDate(y.d)||0))||(x.o%1e5-y.o%1e5));
+  $("cx-list").innerHTML=mv.length?mv.slice(-15).reverse().map(m=>`<tr><td>${esc(m.d)}</td><td><span class="sd-tag sd-${m.onde==="APLICAÇÃO"?"apl":m.onde.toLowerCase()}">${esc(cap(m.onde))}</span></td><td>${esc(m.desc)}</td><td class="n${m.v<0?" neg":""}">${brl(m.v)}</td></tr>`).join("")
+    :`<tr><td colspan="4" class="vazio">Nenhum movimento ainda.</td></tr>`}catch(e){$("cx-list").innerHTML=`<tr><td colspan="4" class="vazio">${esc(erroTxt(e))}</td></tr>`}}
+function sdCampos(){const op=$("sd-op").value;$("sd-onde-w").hidden=!["repfaz","saida","entrada","ajuste"].includes(op);
+  $("sd-desc-w").hidden=op==="ajuste";$("sd-val-l").textContent=op==="ajuste"?"Saldo real hoje":"Valor";
+  $("sd-desc").placeholder=op==="saida"||op==="entrada"?"Ex.: troco, compra de sacolas":"Opcional"}
+$("sd-op").addEventListener("change",sdCampos);sdCampos();
+$("sd-form").addEventListener("submit",async e=>{e.preventDefault();const m=$("sd-msg"),op=$("sd-op").value,onde=$("sd-onde").value,ev=$("evento").value;
+  const val=num($("sd-val").value),d=$("sd-desc").value.trim().toUpperCase(),ok=t=>{m.textContent=t;m.className="msg ok";$("sd-val").value="";$("sd-desc").value=""};
+  if(op!=="ajuste"&&!(val>0)||op==="ajuste"&&$("sd-val").value.trim()===""){m.textContent="Preencha o valor.";m.className="msg err";return}
+  if((op==="saida"||op==="entrada")&&!d){m.textContent="Escreva uma descrição.";m.className="msg err";return}if(!mcp)return;
+  const nome={DINHEIRO:"dinheiro",CONTA:"conta","APLICAÇÃO":"aplicação"};$("sd-go").disabled=true;
+  try{if(op==="repfaz"){await lancarEm(onde,"SAIDA","REPASSE PARA A FAZENDA"+(d?" — "+d:""),val,"");ok(`Repasse de ${brl(val)} pra fazenda lançado (${nome[onde]}).`)}
+    else if(op==="aplicar"){await lancarConta("CONTA","SAIDA","APLICAÇÃO (CONTA → APLICAÇÃO)"+(d?" — "+d:""),val,"");await lancarConta("APLICAÇÃO","ENTRADA","APLICAÇÃO (CONTA → APLICAÇÃO)"+(d?" — "+d:""),val,"");ok(`${brl(val)} aplicados.`)}
+    else if(op==="resgatar"){await lancarConta("APLICAÇÃO","SAIDA","RESGATE (APLICAÇÃO → CONTA)"+(d?" — "+d:""),val,"");await lancarConta("CONTA","ENTRADA","RESGATE (APLICAÇÃO → CONTA)"+(d?" — "+d:""),val,"");ok(`${brl(val)} resgatados pra conta.`)}
+    else if(op==="depositar"){await lancarCaixa("SAIDA","DEPÓSITO NA CONTA"+(d?" — "+d:""),val,"");await lancarConta("CONTA","ENTRADA","DEPÓSITO DO DINHEIRO DO CAIXA"+(d?" — "+d:""),val,"");ok(`${brl(val)} depositados na conta.`)}
+    else if(op==="sacar"){await lancarConta("CONTA","SAIDA","SAQUE PRO CAIXA"+(d?" — "+d:""),val,"");await lancarCaixa("ENTRADA","SAQUE DA CONTA"+(d?" — "+d:""),val,"");ok(`${brl(val)} sacados pro caixa.`)}
+    else if(op==="saida"||op==="entrada"){await lancarEm(onde,op==="saida"?"SAIDA":"ENTRADA",d,val,ev);ok("Lançado.")}
+    else{await carregarCaixa();const dif=Math.round((val-sdS[onde])*100)/100;
+      if(!dif){m.textContent=`Tudo certo: ${nome[onde]} já está em ${brl(val)}.`;m.className="msg ok"}
+      else{await lancarEm(onde,dif>0?"ENTRADA":"SAIDA",`AJUSTE (SALDO CONFERIDO: ${brl(val)})`,Math.abs(dif),"");ok(`Saldo de ${nome[onde]} corrigido pra ${brl(val)} (ajuste de ${brl(dif)}).`)}}}
+  catch(err){m.textContent=erroTxt(err)+" Confira na planilha antes de lançar de novo.";m.className="msg err"}$("sd-go").disabled=false});
 
 /* Repasses aos produtores */
 let seq=0;
@@ -1866,6 +1896,7 @@ $("rep").addEventListener("click",async e=>{const c=e.target.closest("[data-copy
     try{for(const v of vs){await mcp.callTool(SRV,"update_values",{spreadsheetId:SHEET,range:`'ENTRADAS E SAIDAS'!K${v.row}`,values:[["SIM"]]},{cache:false});v.pago="SIM"}
       if(/DINHEIRO/i.test((fornec[k]||{}).pix||"")){const T=vs.reduce((s,v)=>s+v.vp,0);
         try{await lancarCaixa("SAIDA","REPASSE "+String((fornec[k]||{}).rep||k).toUpperCase()+" (DINHEIRO)",T,"")}catch(err){msg("Repasse marcado, mas não entrou no CAIXA DINHEIRO: "+erroTxt(err),"err")}}
+      else{const T=vs.reduce((s,v)=>s+v.vp,0);await pixConta("SAIDA","REPASSE "+String((fornec[k]||{}).rep||k).toUpperCase()+" (PIX)",T,"")}
       renderRepasses()}catch(e){p.disabled=false;p.textContent="Tentar de novo";msg(erroTxt(e)+" Confira a coluna PAGO PRODUTOR na planilha.","err");renderRepasses()}}});
 
 /* Eventos */
