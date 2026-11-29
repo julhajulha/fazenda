@@ -333,6 +333,8 @@ body[data-mod=man] main{--ink:#fff;--mute:rgb(255 255 255 / .8);--line:rgb(255 2
 .vg{background:#fff;color:#111;border:1px solid #e3e6e2;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .vg-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.vg-t b{font-size:17px}.vg-t span{font-size:12px;color:#5f6661}
 .vg ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}.vg li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:6px;font-size:15px}.vg li .q{font-weight:700;text-align:right}.vg li .vl{color:#5f6661;font-size:13px;font-variant-numeric:tabular-nums}.vg li.hl .nm{font-weight:700;color:#1d3a2c}
+.vg[data-det]{cursor:pointer}.vg-det{display:none;border-top:1px dashed #e3e6e2;padding-top:8px;font-size:13px}.vg.aberto .vg-det{display:block}
+.vg-det div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}.vg-det small{display:block;color:#5f6661;font-size:12px}.vg-mais{font-size:11px;color:#5f6661}
 .vg-f{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #eee;padding-top:8px;margin-top:auto}.vg-f b{font-size:16px}
 .mapa-imp{background:#fff;color:#111;border-radius:6px;padding:clamp(6px,1.5vw,14px);max-width:1040px;overflow-x:auto}
 table.mapa{width:100%;table-layout:fixed;border-collapse:collapse;border:1px solid #333;border-radius:0;font-family:Calibri,"DM Sans",Arial,sans-serif;background:#fff}
@@ -1623,6 +1625,7 @@ async function delClick(e){const b=e.target.closest(".del");if(!b||!mcp||!b.data
     msg(`Venda excluída (${brl(T)}). O estoque voltou.`,"ok");carregarVendas()
   }catch(err){msg(erroTxt(err)+" Confira na planilha se as linhas saíram.","err");carregarVendas()}}
 $("ult").addEventListener("click",delClick);$("vd-list").addEventListener("click",delClick);
+for(const id of["ult","vd-list"])$(id).addEventListener("click",e=>{if(e.target.closest("button,a,input,select"))return;const c=e.target.closest(".vg[data-det]");if(c)c.classList.toggle("aberto")});
 /* Aba Vendas */
 const sem=s=>String(s||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function opts(sel,lista,todos){const a=sel.value;sel.innerHTML=`<option value="">${todos}</option>`+lista.map(x=>`<option value="${esc(x)}">${esc(cap(x))}</option>`).join("");if(lista.includes(a))sel.value=a}
@@ -1650,10 +1653,16 @@ function porPessoa(vs){const o=porPagamento(vs),pos=new Map(o.map((v,i)=>[v,i]))
   return gs.sort((a,b)=>a.o-b.o)}
 function agrupar(vs){const gs=[];for(const v of vs){const k=v.pg&&v.forma!=="CONTA"?"pg:"+v.pg+"|"+v.cli:v.id?"id:"+v.id:v.cli?[v.data,v.cli,v.ev,v.forma].join("|"):"r"+v.row,g=gs[gs.length-1];
     if(g&&g.k===k&&(v.id||v.row===g.itens[g.itens.length-1].row+1)){g.itens.push(v);g.t+=v.t}else gs.push({k,itens:[v],t:v.t,data:v.data,cli:v.cli,ev:v.ev,forma:v.forma})}return gs}
+const dh=ms=>{const d=new Date(ms),z=n=>String(n).padStart(2,"0");return`${z(d.getDate())}/${z(d.getMonth()+1)} às ${z(d.getHours())}h${z(d.getMinutes())}`};
+function detalhesVenda(g){const cs=[];for(const v of g.itens){const k=v.id||"r"+v.row;let c=cs.find(x=>x.k===k);if(!c){c={k,v,itens:[],t:0};cs.push(c)}c.itens.push(v);c.t+=v.t}
+  return cs.map(c=>{const v=c.v,ab=v.id?cod36(v.id):0,pg=v.pg?cod36(v.pg):0,conta=v.forma==="CONTA";
+    const quando=ab?(conta?`Conta aberta em ${dh(ab)} · ainda não paga`:pg&&pg-ab>60000?`Pegou em ${dh(ab)} · pagou em ${dh(pg)}`:`${dh(ab)}`):`${String(v.data).slice(0,5)} (sem hora: venda antiga)`;
+    return`<div><span>${c.itens.map(x=>x.q+" "+esc(cap(x.nome))).join(", ")}<small>${esc(quando)}${v.forma?" · "+esc(cap(v.forma)):""}</small></span><b>${brl(c.t)}</b></div>`}).join("")}
 function cartaoVenda(g,info,pr){const ul=g.itens[g.itens.length-1],p0=ul.forma!=="CONTA"&&ul.pg?new Date(cod36(ul.pg)):null,d=p0?String(p0.getDate()).padStart(2,"0")+"/"+String(p0.getMonth()+1).padStart(2,"0"):String(g.data).slice(0,5);
-  return`<div class="vg"><div class="vg-t"><b>${esc(g.cli?cap(g.cli):"Sem nome")}</b><span>${[d,info&&g.ev?cap(g.ev):"",g.forma?cap(g.forma):""].filter(Boolean).map(esc).join(" · ")}</span></div>
+  return`<div class="vg" data-det="1"><div class="vg-t"><b>${esc(g.cli?cap(g.cli):"Sem nome")}</b><span>${[d,info&&g.ev?cap(g.ev):"",g.forma?cap(g.forma):""].filter(Boolean).map(esc).join(" · ")}</span></div>
   <ul>${g.itens.map(v=>`<li${pr&&String(v.prod).toUpperCase()===pr?' class="hl"':""}><span class="q">${v.q}</span><span class="nm">${esc(cap(v.nome))}</span><span class="vl">${brl(v.t)}</span></li>`).join("")}</ul>
-  <div class="vg-f"><b>Total ${brl(g.t)}</b><button class="btn del" data-rows="${g.itens.map(v=>v.row).join(",")}">Excluir</button></div></div>`}
+  <div class="vg-det">${detalhesVenda(g)}</div>
+  <div class="vg-f"><b>Total ${brl(g.t)}</b><span class="vg-mais">toque pra ver data e hora</span><button class="btn del" data-rows="${g.itens.map(v=>v.row).join(",")}">Excluir</button></div></div>`}
 for(const id of["f-ev","f-pr","f-fp"])$(id).addEventListener("change",renderVendas);$("f-q").addEventListener("input",renderVendas);
 
 /* Partes por aba */
