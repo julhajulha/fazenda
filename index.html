@@ -1304,8 +1304,8 @@ async function telaPag(box,id,url){
     const [R,E,C,ES]=await Promise.all([ler("RESUMO"),ler("EQUIPE"),ler("CUSTOS"),mcp.callTool(SRV,"fin_aba",{id:CONSOLIDADO,aba:"ENTRADAS E SAIDAS"},{cache:false}).then(r=>r.payload.valores||[]),
       tbD.CONTATOS?null:aliCall("tab_ler",{aba:"CONTATOS"}).then(r=>{tbD.CONTATOS=r.linhas}).catch(()=>{})]);
     const S=c=>String(c??"").trim(),evNome=S((R[1]||[])[0])||S((R[0]||[])[0]),evT=tCase(evNome);pagCtx={evT};
-    const saidas=ES.filter(r=>/^SAIDA$/i.test(S(r[1]))&&sem(S(r[9]))===sem(evNome)).map(r=>({d:S(r[0]),desc:sem(S(r[2])),txt:S(r[2]),v:num(S(r[4])),tipo:sem(S(r[6])),cod:S(r[10])}));
-    const temNome=(desc,n)=>sem(n).split(/\s+/).filter(t=>t.length>=3).some(t=>new RegExp("\\b"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(desc));
+    const saidas=ES.filter(r=>/^SAIDA$/i.test(S(r[1]))&&sem(S(r[9]))===sem(evNome)).map(r=>({d:S(r[0]),desc:sem(S(r[2])).toLowerCase(),txt:S(r[2]),v:num(S(r[4])),tipo:sem(S(r[6])).toLowerCase(),cod:S(r[10])}));
+    const temNome=(desc,n)=>sem(n).toLowerCase().split(/\s+/).filter(t=>t.length>=3).some(t=>new RegExp("\\b"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(desc));
     const codsC=new Set(C.map(r=>S(r[4])).filter(c=>/^[0-9a-f]{6,8}$/.test(c))),usados=new Set(saidas.map((x,i)=>codsC.has(x.cod)?i:-1).filter(i=>i>=0)),pagoDe=(teste)=>{let t=0;const ls=[];saidas.forEach((x,i)=>{if(!usados.has(i)&&teste(x)){usados.add(i);t+=x.v;ls.push(x)}});return{t,ls}};
     const itens=[];
     // repasse aos donos das casas (RESUMO: "A pagar a X (casas)")
@@ -1327,7 +1327,7 @@ async function telaPag(box,id,url){
     // custos sem código de lançamento (o que veio do Consolidado tem código na coluna oculta)
     const hC=C.findIndex(r=>/^item$/i.test(S(r[0]))&&/valor/i.test(S(r[2])));
     if(hC>=0)for(const r of C.slice(hC+1)){const n=S(r[0]),v=num(S(r[2]));if(!n||!(v>0)||/^[0-9a-f]{6,8}$/.test(S(r[4])))continue;
-      const nb=sem(n.replace(/\(.*?\)/g,"")).trim(),p=pagoDe(x=>!/^dp$/.test(x.tipo)&&(Math.abs(x.v-v)<0.01||(nb.length>=3&&new RegExp("\\b"+nb.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(x.desc))));
+      const nb=sem(n.replace(/\(.*?\)/g,"")).toLowerCase().trim(),p=pagoDe(x=>!/^dp$/.test(x.tipo)&&(Math.abs(x.v-v)<0.01||(nb.length>=3&&new RegExp("\\b"+nb.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(x.desc))));
       itens.push({tipo:"custo",nome:n,l1:n,l2:n,v,pago:p.t,ls:p.ls})}
     for(const x of itens)x.falta=Math.round((x.v-x.pago)*100)/100;
     const abertos=itens.filter(x=>x.falta>0.5),ok=itens.filter(x=>x.falta<=0.5),T=abertos.reduce((a,x)=>a+x.falta,0);
