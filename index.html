@@ -380,6 +380,7 @@ body[data-mod=mapa]{--topo:#3f6e3c;--topo-ink:#fff;--topo-sub:#dcebd3;--topo-bt:
 .ho-agora{margin:4px 0 10px;color:#27500A}.ho-bts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.ho-bts .btn{min-height:38px;padding:0 12px;font-size:14px}
 .ho-at .tg{display:inline-block;width:auto;height:auto;font-style:normal;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600;margin-right:4px;vertical-align:1px}.ho-at em{font-style:normal;font-weight:500;color:#5f6661}
 .sd-k .kpi b.neg{color:#b3261e}.sd-tot{background:#1d3a2c!important}.sd-tot span,.sd-tot b{color:#fff!important}.sd-tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}.sd-dinheiro{background:#f3ead2;color:#6b4e10}.sd-conta{background:#e3efe6;color:#1d3a2c}.sd-apl{background:#e6e9f5;color:#3f4a8a}#sd-onde-w[hidden],#sd-desc-w[hidden]{display:none}
+.mz{background:#fff;border-radius:16px;padding:14px;margin:10px 0;display:flex;flex-direction:column;gap:10px}.mz[hidden]{display:none}.mz-tx{white-space:pre-wrap;font:14px/1.45 inherit;font-family:inherit;background:#eef3ec;border-radius:12px;padding:12px;margin:0;max-height:360px;overflow:auto;color:#1d2a22}.mz .row{display:flex;gap:8px;flex-wrap:wrap}.mz a.btn{text-decoration:none}
 .ho-at .ho-fts{display:flex!important;flex-wrap:wrap;gap:5px;margin-top:7px}.ho-at .ho-fts button{width:72px;height:72px;flex:none}#ho-gal .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#ho-gal .gal button{aspect-ratio:1;border:0;padding:0;background:#e8ece6;border-radius:6px;overflow:hidden;cursor:pointer}#ho-gal .gal img{width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:700px){.ho-plan{overflow-x:auto;-webkit-overflow-scrolling:touch}.ho-svg{width:640px;max-width:none}}
 .mapa-scroll{border-radius:16px}.so-cel{display:none}@media(max-width:700px){.mapa-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:4px 16px 8px;border-radius:0}.mapa-fig{width:760px}.so-cel{display:inline}}
@@ -1511,7 +1512,7 @@ function desenharTab(box,aba){const C=TB[aba],ls=tbD[aba]||[],q=sem(tbQ[aba]||""
   const cats=aba==="CONTATOS"?["Todas",...new Set(ls.map(x=>x.v[1]).filter(Boolean))]:C.filtros;
   if(aba==="INVESTIMENTOS"){const P=ls.reduce((s,x)=>s+num(x.v[2]),0),G=ls.reduce((s,x)=>s+num(x.v[3]),0);h+=`<div class="tb-kpi"><div><small>Previsto</small><b>${brl(P)}</b></div><div><small>Já gasto</small><b>${brl(G)}</b></div><div><small>Falta</small><b>${brl(Math.max(0,P-G))}</b></div></div>`}
   if(aba==="MANUTENÇÃO"){const ab=ls.filter(x=>x.v[5]!=="Feito");h+=`<div class="tb-kpi"><div><small>A fazer</small><b>${ls.filter(x=>(x.v[5]||"A fazer")==="A fazer").length}</b></div><div><small>Fazendo</small><b>${ls.filter(x=>x.v[5]==="Fazendo").length}</b></div><div><small>Urgentes abertos</small><b>${ab.filter(x=>x.v[2]==="Alta").length}</b></div></div>`}
-  h+=`<div class="tb-top"><input type="search" data-tq placeholder="Buscar" value="${esc(tbQ[aba]||"")}"><button class="btn ok" data-tnovo>${C.novo}</button></div><div class="chips">${cats.map(c=>`<button data-tf="${esc(c)}" aria-pressed="${c===f}">${esc(c)}</button>`).join("")}</div><form class="tbf" data-tform hidden></form>`;
+  h+=`<div class="tb-top"><input type="search" data-tq placeholder="Buscar" value="${esc(tbQ[aba]||"")}">${aba==="MANUTENÇÃO"?`<button class="btn" data-tzap>Mensagem</button>`:""}<button class="btn ok" data-tnovo>${C.novo}</button></div>${aba==="MANUTENÇÃO"?`<div class="mz" data-mz hidden></div>`:""}<div class="chips">${cats.map(c=>`<button data-tf="${esc(c)}" aria-pressed="${c===f}">${esc(c)}</button>`).join("")}</div><form class="tbf" data-tform hidden></form>`;
   let vs=ls.filter(x=>!q||sem(x.v.join(" ")).includes(q));
   if(aba==="CONTATOS"){if(f!=="Todas")vs=vs.filter(x=>x.v[1]===f);vs.sort((a,b)=>(a.v[1]+a.v[0]).localeCompare(b.v[1]+b.v[0],"pt"))}
   else{if(f!=="Todos")vs=vs.filter(x=>(x.v[5]||C.filtros[0])===f);const pr={Alta:0,"Média":1,Baixa:2};vs.sort((a,b)=>(pr[a.v[2]]??3)-(pr[b.v[2]]??3)||(dISO(a.v[4])||"9").localeCompare(dISO(b.v[4])||"9"))}
@@ -1524,6 +1525,24 @@ function cartao(aba,x){const v=x.v;
     return`<div class="tbc${st==="Feito"?" feito":""}" data-tl="${x.l}"><div class="tbc-t"><i class="prio ${esc(v[2])}"></i><b>${esc(v[0])}</b><span class="tag2">${esc(st)}</span></div><small>${[v[1],v[3],v[4]&&("até "+v[4]),v[6]&&brl(num(v[6]))].filter(Boolean).map(esc).join(" · ")}</small>${atr?`<span class="tag2 atr" style="align-self:flex-start">Atrasado</span>`:""}${v[7]?`<small>${esc(v[7])}</small>`:""}
     ${st!=="Feito"?`<div class="row">${st==="A fazer"?`<button class="btn" data-st="Fazendo">Começar</button>`:""}<button class="btn ok" data-st="Feito">✓ Feito</button></div>`:""}</div>`}
   return`<div class="tbc${v[5]==="Feito"?" feito":""}" data-tl="${x.l}"><div class="tbc-t"><b>${esc(v[0])}</b><span class="tag2">${esc(v[5]||"Ideia")}</span></div><small>${[v[1],v[4]].filter(Boolean).map(esc).join(" · ")}</small><small>Previsto <b>${v[2]?brl(num(v[2])):"—"}</b> · Gasto <b>${v[3]?brl(num(v[3])):"—"}</b></small>${v[6]?`<small>${esc(v[6])}</small>`:""}</div>`}
+/* Mensagem de WhatsApp com as manutenções em aberto: geral (por responsável) ou de uma pessoa só */
+let mzPessoa="Geral";const PRIO_E={Alta:"🔴",Média:"🟡",Baixa:"⚪"};
+const mzAbertos=()=>(tbD["MANUTENÇÃO"]||[]).filter(x=>x.v[0]&&(x.v[5]||"A fazer")!=="Feito");
+const mzOrd=(a,b)=>({Alta:0,"Média":1,Baixa:2}[a.v[2]]??3)-({Alta:0,"Média":1,Baixa:2}[b.v[2]]??3)||(dISO(a.v[4])||"9").localeCompare(dISO(b.v[4])||"9");
+function mzLinha(x,comResp){const v=x.v,cur=String(v[7]||"").replace(/\s+/g," ").trim();
+  return`${PRIO_E[v[2]]||"•"} *${v[0]}*${v[1]?` (${v[1]})`:""}${v[4]?` · até ${v[4].slice(0,5)}`:""}${v[5]==="Fazendo"?" · _em andamento_":""}${comResp&&v[3]?` · ${v[3]}`:""}${cur?`\n   ${cur.length>110?cur.slice(0,107)+"…":cur}`:""}`}
+function mzTexto(pessoa){const ab=mzAbertos().sort(mzOrd),hoje=new Date().toLocaleDateString("pt-BR");
+  if(pessoa!=="Geral"){const ls=ab.filter(x=>sem(x.v[3]||"")===sem(pessoa));
+    return`*MANUTENÇÃO · ${pessoa.toUpperCase()}*\n_${hoje}_\n\n${ls.length?ls.map(x=>mzLinha(x)).join("\n\n"):"Nada pendente 🙌"}`}
+  const gs={};for(const x of ab){const k=x.v[3]||"Sem responsável";(gs[k]=gs[k]||[]).push(x)}
+  const ks=Object.keys(gs).sort((a,b)=>(a==="Sem responsável")-(b==="Sem responsável")||a.localeCompare(b,"pt"));
+  return`*MANUTENÇÃO · PENDÊNCIAS*\n_${hoje} · ${ab.length} em aberto_\n\n${ks.map(k=>`*${k.toUpperCase()}*\n${gs[k].map(x=>mzLinha(x)).join("\n")}`).join("\n\n")}\n\n🔴 urgente · 🟡 média · ⚪ baixa`}
+async function mzDesenhar(box){const p=box.querySelector("[data-mz]");if(!p)return;const ab=mzAbertos();
+  const ps=["Geral",...new Set(ab.map(x=>x.v[3]).filter(Boolean))];if(!ps.includes(mzPessoa))mzPessoa="Geral";
+  if(!tbD.CONTATOS&&mcp){aliCall("tab_ler",{aba:"CONTATOS"}).then(r=>{tbD.CONTATOS=r.linhas;mzDesenhar(box)}).catch(()=>{})}
+  const tx=mzTexto(mzPessoa);let tel="";if(mzPessoa!=="Geral"){const c=(tbD.CONTATOS||[]).find(x=>sem(String(x.v[0]||"").split(" ")[0])===sem(mzPessoa.split(" ")[0]));tel=c?telZap(c.v[2]):""}
+  p.innerHTML=`<div class="chips">${ps.map(n=>`<button data-mzp="${esc(n)}" aria-pressed="${n===mzPessoa}">${esc(n)}${n==="Geral"?"":` (${ab.filter(x=>x.v[3]===n).length})`}</button>`).join("")}</div>
+    <pre class="mz-tx">${esc(tx)}</pre><div class="row"><button class="btn" data-mzc>Copiar</button><a class="btn ok" href="https://wa.me/${tel}?text=${encodeURIComponent(tx)}" target="_blank" rel="noopener">${tel?`Mandar pra ${esc(mzPessoa)} no WhatsApp`:"Abrir no WhatsApp"}</a></div>`}
 function formTab(box,aba,x){const C=TB[aba],f=box.querySelector("[data-tform]"),v=x?x.v:[];
   const lst={};f.innerHTML=`<h3>${x?"Editar":C.novo.replace("+ ","")}</h3>`+C.cols.map(([k,l,t,lg,op],i)=>{const val=v[i]||"",id="tf-"+k;
     if(t==="sel")return`<div><label for="${id}">${l}</label><select id="${id}" data-i="${i}">${op.map(o=>`<option${o===(val||op[aba==="MANUTENÇÃO"&&k==="pri"?1:0])?" selected":""}>${o}</option>`).join("")}</select></div>`;
@@ -1541,6 +1560,9 @@ for(const id of["man-box","con-box"]){const box=$(id);
   box.addEventListener("click",async e=>{const aba=box.dataset.aba,t=e.target;
     const tf=t.closest("[data-tf]");if(tf){tbF[aba]=tf.dataset.tf;desenharTab(box,aba);return}
     if(t.closest("[data-tnovo]")){formTab(box,aba,null);return}
+    if(t.closest("[data-tzap]")){const p=box.querySelector("[data-mz]");p.hidden=!p.hidden;if(!p.hidden)mzDesenhar(box);return}
+    const mzp=t.closest("[data-mzp]");if(mzp){mzPessoa=mzp.dataset.mzp;mzDesenhar(box);return}
+    if(t.closest("[data-mzc]")){const tx=mzTexto(mzPessoa);try{await navigator.clipboard.writeText(tx);toast("Mensagem copiada")}catch{toast("Não consegui copiar")}return}
     if(t.closest("[data-tcancel]")){box.querySelector("[data-tform]").hidden=true;return}
     const del=t.closest("[data-tdel]");if(del){if(!del.classList.contains("conf")){del.classList.add("conf");del.textContent="Confirmar apagar";return}
       del.disabled=true;try{await aliCall("tab_apagar",{aba,linha:+del.dataset.tdel});toast("Apagado");abrirTab(box,aba)}catch(err){toast(erroTxt(err))}return}
