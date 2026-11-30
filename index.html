@@ -1170,10 +1170,10 @@ async function verAba(box,id,aba,titulo,url,evNome){
     const ppAcha=x=>{const L=tbD.CONTATOS||[],n=sem(x.nome),n1=n.split(" ")[0];return L.find(r=>sem(r.v[0]||"")===n)||L.find(r=>sem(String(r.v[0]||"").split(" ")[0])===n1)||(ppTipo==="custos"?L.find(r=>sem(r.v[1]||"")===n):null)};
     const ppTx=x=>`🚨 *PAGAR — ${evn.toUpperCase()}*\n\n${x.txt}\n*${brl(x.v)}*${x.c&&x.c.v[3]?`\n\nPix: ${x.c.v[3]}`:""}`;
     const des=()=>{for(const x of pp)x.c=ppAcha(x);
-      pb.innerHTML=`<p class="status" style="margin:0">Uma mensagem por ${ppTipo==="equipe"?"pessoa":"custo"}. O Pix vem dos Contatos (Manutenção › Contatos).</p>`+pp.map((x,i)=>{const pix=x.c&&x.c.v[3],tel=x.c?telZap(x.c.v[2]):"";
+      pb.innerHTML=`<p class="status" style="margin:0">Uma mensagem por ${ppTipo==="equipe"?"pessoa":"custo"}. O Pix vem dos Contatos (Manutenção › Contatos).</p>`+pp.map((x,i)=>{const pix=x.c&&x.c.v[3];
         return`<div class="pp-c"><div class="pp-t"><b>${esc(x.txt)}</b><b>${brl(x.v)}</b></div>
         ${pix?`<small>Pix: ${esc(pix)}</small>`:`<div class="pp-pix"><input data-pixi="${i}" placeholder="Pix de ${esc(x.nome)}" autocomplete="off"><button class="btn" data-pixs="${i}">Salvar Pix</button></div>`}
-        <div class="row"><button class="btn" data-ppc="${i}">Copiar</button><a class="btn ok" href="https://wa.me/${tel}?text=${encodeURIComponent(ppTx(x))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`}).join("")};
+        <div class="row"><button class="btn" data-ppc="${i}">Copiar</button><a class="btn ok" href="https://wa.me/?text=${encodeURIComponent(ppTx(x))}" target="_blank" rel="noopener">Mandar no grupo</a></div></div>`}).join("")};
     box.querySelector("[data-pp]").addEventListener("click",async()=>{pb.hidden=!pb.hidden;if(pb.hidden)return;if(!dados){pb.innerHTML=`<p class="vazio">Carregando…</p>`;return}
       pp=ppItens(ppTipo,dados.valores||[]);if(!pp.length){pb.innerHTML=`<p class="vazio">Não achei valores pra pedir.</p>`;return}des();
       try{if(!tbD.CONTATOS)tbD.CONTATOS=(await aliCall("tab_ler",{aba:"CONTATOS"})).linhas;des()}catch{}});
