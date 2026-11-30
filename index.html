@@ -1169,7 +1169,10 @@ async function verAba(box,id,aba,titulo,url,evNome){
   box.querySelector("[data-recarrega]").addEventListener("click",carregar);
   if(ppTipo){const pb=box.querySelector("[data-ppbox]"),evn=String(evNome||"").replace(/^[A-Z]{3}\d{2}\s+/i,"").trim()||titulo;let pp=null;
     const ppAcha=x=>{const L=tbD.CONTATOS||[],n=sem(x.nome),n1=n.split(" ")[0];return L.find(r=>sem(r.v[0]||"")===n)||L.find(r=>sem(String(r.v[0]||"").split(" ")[0])===n1)||(ppTipo==="custos"?L.find(r=>sem(r.v[1]||"")===n):null)};
-    const ppTx=x=>`🚨 *PAGAR — ${evn.toUpperCase()}*\n\n${x.txt}\n*${brl(x.v)}*${x.c&&x.c.v[3]?`\n\nPix: ${x.c.v[3]}`:""}`;
+    const evT=evn.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E)\b/g,w=>w.toLowerCase());
+    const ppTx=x=>{const pix=x.c&&x.c.v[3],quem=x.c?String(x.c.v[0]||"").trim():"";
+      const l1=ppTipo==="equipe"?`Diárias ${x.nome} ${evT}${x.det?`\n${x.det}`:""}`:`${x.nome} ${evT}`;
+      return`🚨*PAGAR*\n\n${l1}\n*${brl(x.v)}*${pix?`\n\nPix${quem?" "+quem:""}: ${pix}`:""}`};
     const des=()=>{for(const x of pp)x.c=ppAcha(x);
       pb.innerHTML=`<p class="status" style="margin:0">Uma mensagem por ${ppTipo==="equipe"?"pessoa":"custo"}. O Pix vem dos Contatos (Manutenção › Contatos).</p>`+pp.map((x,i)=>{const pix=x.c&&x.c.v[3];
         return`<div class="pp-c"><div class="pp-t"><b>${esc(x.txt)}</b><b>${brl(x.v)}</b></div>
@@ -1259,7 +1262,7 @@ function ppItens(tipo,V){const out=[],S=c=>String(c??"").trim();
     for(const r of V.slice(h+1)){const nome=S(r[0]),v=num(S(r[2]));if(!nome||!(v>0))continue;out.push({nome,txt:nome+(S(r[1])&&!/^alimenta/i.test(S(r[1]))&&S(r[1]).toLowerCase()!==nome.toLowerCase()?` (${S(r[1]).toLowerCase()})`:""),v,on:false})}}
   else{const h=V.findIndex(r=>/^nome$/i.test(S(r[0])));if(h<0)return out;
     for(const r of V.slice(h+1)){const nome=S(r[0]);if(!nome)continue;if(/^total/i.test(nome))break;const v=num(S(r[6]))||num(S(r[4]));if(!(v>0))continue;
-      const d=S(r[2]),vd=S(r[3]),b=num(S(r[5]));out.push({nome,txt:`${nome}${S(r[1])?` (${S(r[1])})`:""}${d&&vd?` — ${d} ${+d===1?"diária":"diárias"} × ${vd}${b>0?` + bônus ${brl(b)}`:""}`:""}`,v,on:true})}}
+      const d=S(r[2]),vd=S(r[3]),b=num(S(r[5]));out.push({nome,det:d&&vd?`${d} × ${vd}${b>0?` + bônus ${brl(b)}`:""}`:"",txt:`${nome}${S(r[1])?` (${S(r[1])})`:""}${d&&vd?` — ${d} ${+d===1?"diária":"diárias"} × ${vd}${b>0?` + bônus ${brl(b)}`:""}`:""}`,v,on:true})}}
   return out}
 function telaApp(corpo,d){const V=d.valores||[],E=d.estilo||{},O=d.ocultas||[];if(!V.length){corpo.innerHTML=`<p class="vazio">Aba vazia.</p>`;return}
   const B=blocos(celulas(V,E,O));let html="",primeiro=true;
