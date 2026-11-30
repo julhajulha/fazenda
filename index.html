@@ -2116,10 +2116,18 @@ async function carregarVendas(){try{const rs=await ler("'ENTRADAS E SAIDAS'!B4:P
   renderResumo();renderRepasses();avisoConta();if(produtos.length)renderGrid();if(sub==="contas")renderContas();if(sub==="vendas")renderVendas();if(sub==="porprodutor")renderPP();if(sub==="analise")renderAn()}catch(e){$("ult").innerHTML=`<p class="vazio">${esc(erroTxt(e))}</p>`;$("rep").innerHTML=`<p class="vazio">${esc(erroTxt(e))}</p>`}}
 
 /* Carga inicial */
+var forcaRede=0;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(b&&(/↻/.test(b.textContent)||/atualizar|recarregar/i.test(b.getAttribute("aria-label")||"")))forcaRede=Date.now()},true);
 async function iniciar(){
-  mcp={callTool:async(s,t,i)=>{let r;try{r=await fetch(API,{method:"POST",body:JSON.stringify({k:senha(),tool:t,input:i})})}catch(e){throw{code:"server_unavailable",message:"Sem internet ou a planilha não respondeu."}}
+  const _rede=async(t,i)=>{let r;try{r=await fetch(API,{method:"POST",body:JSON.stringify({k:senha(),tool:t,input:i})})}catch(e){throw{code:"server_unavailable",message:"Sem internet ou a planilha não respondeu."}}
     let j;try{j=await r.json()}catch(e){throw{code:"upstream_error",message:"A planilha respondeu de um jeito estranho ("+r.status+")."}}
-    if(!j.ok){if(/Senha errada/.test(j.erro)){try{localStorage.removeItem("senha")}catch{}pedirSenha("Senha errada.")}throw{code:"tool_error",message:j.erro}}return{payload:j.payload}}};
+    if(!j.ok){if(/Senha errada/.test(j.erro)){try{localStorage.removeItem("senha")}catch{}pedirSenha("Senha errada.")}throw{code:"tool_error",message:j.erro}}return{payload:j.payload}};
+  // cache de leitura: o que já foi lido abre na hora (60 s; fotos 1 dia); qualquer gravação limpa; ↻ força buscar de novo
+  const LEIT=/^(get_values|fin_pasta|fin_abas|fin_aba|fin_opcoes|ev_resumo|esc_dados|calendar_events|ali_cardapio|ali_lista|tab_ler|area_dados|horta_dados|area_desde|foto_lista|foto_mini|foto_grande)$/,FOTO=/^foto_/,cch=new Map();
+  mcp={callTool:async(s,t,i)=>{if(!LEIT.test(t)){for(const k of [...cch.keys()])if(!FOTO.test(k))cch.delete(k);return _rede(t,i)}
+    const k=t+"|"+JSON.stringify(i||{}),c=cch.get(k),ttl=FOTO.test(t)?864e5:6e4;
+    if(c&&Date.now()-forcaRede>4000&&(c.p||Date.now()-c.em<ttl))return c.p?c.p.then(v=>structuredClone(v)):structuredClone(c.v);
+    const p=_rede(t,i).then(v=>{cch.set(k,{v:structuredClone(v),em:Date.now()});return v},e=>{cch.delete(k);throw e});cch.set(k,{p,em:Date.now()});return p}};
+  setTimeout(()=>{try{evPegaAnos().catch(()=>{});aliCall("tab_ler",{aba:"CONTATOS"}).catch(()=>{})}catch{}},1500);
   if(!mcp){status("Sem acesso à planilha.","err");$("ult").innerHTML=`<p class="vazio">Sem conexão com a planilha.</p>`;return}
   try{await carregarBase();status(`Conectado à planilha LOJINHA · ${produtos.length} produtos`,"ok");carregarVendas();carregarCaixa();carregarEstoque().catch(()=>{})}catch(e){status(erroTxt(e),"err")}}
 async function carregarBase(){const [pr,ev,fo]=await Promise.all([ler("PRODUTOS!B3:F200"),ler("EVENTOS!B3:D100"),ler("FORNECEDORES!B3:I200")]);fornec={};
