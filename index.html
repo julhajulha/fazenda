@@ -1304,7 +1304,7 @@ async function telaPag(box,id,url){
     const [R,E,C,ES]=await Promise.all([ler("RESUMO"),ler("EQUIPE"),ler("CUSTOS"),mcp.callTool(SRV,"fin_aba",{id:CONSOLIDADO,aba:"ENTRADAS E SAIDAS"},{cache:false}).then(r=>r.payload.valores||[]),
       tbD.CONTATOS?null:aliCall("tab_ler",{aba:"CONTATOS"}).then(r=>{tbD.CONTATOS=r.linhas}).catch(()=>{})]);
     const S=c=>String(c??"").trim(),evNome=S((R[1]||[])[0])||S((R[0]||[])[0]),evT=tCase(evNome);pagCtx={evT};
-    const saidas=ES.filter(r=>/^SAIDA$/i.test(S(r[1]))&&sem(S(r[9]))===sem(evNome)).map(r=>({d:S(r[0]),desc:sem(S(r[2])).toLowerCase(),txt:S(r[2]),v:num(S(r[4])),tipo:sem(S(r[6])).toLowerCase(),cod:S(r[10])}));
+    const saidas=ES.filter(r=>/^SAIDA$/i.test(S(r[1]))&&sem(S(r[9]))===sem(evNome)).map(r=>({d:S(r[0]),desc:sem(S(r[2])).toLowerCase().replace(/\bjulha\b/g,"julia"),txt:S(r[2]),v:num(S(r[4])),tipo:sem(S(r[6])).toLowerCase(),cod:S(r[10])}));
     const temNome=(desc,n)=>sem(n).toLowerCase().split(/\s+/).filter(t=>t.length>=3).some(t=>new RegExp("\\b"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(desc));
     const codsC=new Set(C.map(r=>S(r[4])).filter(c=>/^[0-9a-f]{6,8}$/.test(c))),usados=new Set(saidas.map((x,i)=>codsC.has(x.cod)?i:-1).filter(i=>i>=0)),pagoDe=(teste)=>{let t=0;const ls=[];saidas.forEach((x,i)=>{if(!usados.has(i)&&teste(x)){usados.add(i);t+=x.v;ls.push(x)}});return{t,ls}};
     const itens=[];
