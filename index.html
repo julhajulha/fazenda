@@ -1326,7 +1326,7 @@ async function telaPag(box,id,url){
       const d=S(r[2]),vd=S(r[3]),b=num(S(r[5]));itens.push({tipo:"eq",nome:n,quem:n,l1:/^p[aã]o/i.test(S(r[1]))?`Pão ${n}`:`Diárias ${n}${S(r[1])&&!/cozinha/i.test(S(r[1]))?` (${S(r[1]).toLowerCase()})`:""}`,l2:/^p[aã]o/i.test(S(r[1]))?"Pão":`Diárias${S(r[1])?` ${S(r[1]).toLowerCase()}`:""}`,det:d&&vd?`${d} × ${vd}${b>0?` + bônus ${brl(b)}`:""}`:"",v,pago:p.t,ls:p.ls})}
     // custos sem código de lançamento (o que veio do Consolidado tem código na coluna oculta)
     const hC=C.findIndex(r=>/^item$/i.test(S(r[0]))&&/valor/i.test(S(r[2])));
-    if(hC>=0)for(const r of C.slice(hC+1)){const n=S(r[0]),v=num(S(r[2]));if(!n||!(v>0)||/^[0-9a-f]{6,8}$/.test(S(r[4])))continue;
+    if(hC>=0)for(const r of C.slice(hC+1)){const n=S(r[0]),v=num(S(r[2]));if(!n||!(v>0)||/^[0-9a-f]{6,8}$/.test(S(r[4]))||/sem pagamento|nao (e|eh) pagamento|nao paga/i.test(sem(S(r[3]))))continue;
       const nb=sem(n.replace(/\(.*?\)/g,"")).toLowerCase().trim(),p=pagoDe(x=>!/^dp$/.test(x.tipo)&&(Math.abs(x.v-v)<0.01||(nb.length>=3&&new RegExp("\\b"+nb.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(x.desc))));
       itens.push({tipo:"custo",nome:n,l1:n,l2:n,v,pago:p.t,ls:p.ls})}
     for(const x of itens)x.falta=Math.round((x.v-x.pago)*100)/100;
