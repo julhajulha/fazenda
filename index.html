@@ -381,6 +381,7 @@ body[data-mod=mapa]{--topo:#3f6e3c;--topo-ink:#fff;--topo-sub:#dcebd3;--topo-bt:
 .ho-at .tg{display:inline-block;width:auto;height:auto;font-style:normal;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600;margin-right:4px;vertical-align:1px}.ho-at em{font-style:normal;font-weight:500;color:#5f6661}
 .sd-k .kpi b.neg{color:#b3261e}.sd-tot{background:#1d3a2c!important}.sd-tot span,.sd-tot b{color:#fff!important}.sd-tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}.sd-dinheiro{background:#f3ead2;color:#6b4e10}.sd-conta{background:#e3efe6;color:#1d3a2c}.sd-apl{background:#e6e9f5;color:#3f4a8a}#sd-onde-w[hidden],#sd-desc-w[hidden]{display:none}
 .mz{color:#1d2a22}.mz .status,.mz .vazio{color:#5f6661!important}.pp-t,.pp-t b,.pp-l label{color:#1d2a22!important}.mz input:not([type=checkbox]){color:#1d2a22!important;background:#fff!important;-webkit-text-fill-color:#1d2a22}.mz input::placeholder{color:#8a918b!important;-webkit-text-fill-color:#8a918b}.mz a.btn.ok{display:inline-flex;align-items:center}
+.pag-it{display:flex;flex-direction:column;gap:3px;font-size:13px;margin-top:4px}.pag-it div{display:flex;justify-content:space-between;gap:10px}.pag-it small{opacity:.7}
 .pp-dica{font-size:13px;opacity:.8;margin:4px 0 8px}.pp-dlg{position:fixed;inset:0;background:rgba(10,20,14,.45);display:none;align-items:flex-end;justify-content:center;z-index:80;padding:12px}.pp-dlg.on{display:flex}.pp-sh{background:#fff;color:#1d2a22;border-radius:18px;padding:16px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px;max-height:90vh;overflow:auto}.pp-sh .row{display:flex;gap:8px;flex-wrap:wrap}.pp-sh a.btn{text-decoration:none;display:inline-flex;align-items:center}.pp-sh input{color:#1d2a22;background:#fff;-webkit-text-fill-color:#1d2a22}.pp-sh .pp-pix{flex-wrap:wrap}.pp-sh .pp-pix input{flex:1 1 180px}.ap-lista .lc[data-li],.ap-lista .lc[data-pag]{cursor:pointer}
 .pp-c{border:1px solid #e3e6e2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.pp-t{display:flex;justify-content:space-between;gap:10px;font-size:14px}.pp-c small{color:#5f6661}.pp-pix{display:flex;gap:6px}.pp-pix input{flex:1;min-width:0;padding:8px 10px;border:1px solid #d6dbd5;border-radius:10px;font:inherit}
 .pp-l{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto}.pp-l label{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 2px;color:#1d2a22}.pp-l label span{flex:1}.pp-l input{width:18px;height:18px;flex:none}
@@ -1268,8 +1269,9 @@ const tCase=t=>String(t).toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUppe
 let pagCtx=null;
 function pagAcha(x){const L=tbD.CONTATOS||[],n=sem(x.quem||x.nome),n1=n.split(" ")[0];
   return L.find(r=>sem(r.v[0]||"")===n)||L.find(r=>sem(String(r.v[0]||"").split(" ")[0])===n1)||(x.tipo==="custo"?L.find(r=>sem(r.v[1]||"")===sem(x.nome)):null)}
-function pagTx(x,evT){const c=pagAcha(x),pix=c&&c.v[3],quem=c?String(c.v[0]||"").trim():"";
-  return`🚨*PAGAR*\n\n${x.l1} ${evT}${x.det?`\n${x.det}`:""}\n*${brl(x.falta)}*${pix?`\n\nPix${quem?" "+quem:""}: ${pix}`:""}`}
+function pagTx(x,evT){const c=pagAcha(x),pix=c&&c.v[3],quem=c?String(c.v[0]||"").trim():"";const pe=x.itens&&x.itens.length>1;
+  const corpo=pe?`${x.quem} · ${evT}\n${x.itens.map(i=>`${i.l2}${i.det?` (${i.det})`:""}: ${brl(i.falta)}`).join("\n")}`:(i=>`${i.l1} ${evT}${i.det?`\n${i.det}`:""}`)(x.itens?x.itens[0]:x);
+  return`🚨*PAGAR*\n\n${corpo}\n*${brl(x.falta)}*${pix?`\n\nPix${quem?" "+quem:""}: ${pix}`:""}`}
 function pagDlg(x){const {evT}=pagCtx;let dlg=document.getElementById("pp-dlg");if(!dlg){dlg=document.createElement("div");dlg.id="pp-dlg";dlg.className="pp-dlg";document.body.appendChild(dlg);
     dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-ppx]"))dlg.classList.remove("on")})}
   const c=pagAcha(x),tx=pagTx(x,evT);
@@ -1296,30 +1298,38 @@ async function telaPag(box,id,url){
     const itens=[];
     // repasse aos donos das casas (RESUMO: "A pagar a X (casas)")
     for(const r of R){const m=/^A pagar a (.+?)\s*\((.+)\)\s*$/i.exec(S(r[0]));if(!m)continue;const v=num(S(r[1]));if(!(v>0))continue;
-      const p=pagoDe(x=>/repasse/.test(x.desc+" "+x.tipo)&&temNome(x.desc,m[1]));itens.push({tipo:"casa",nome:m[1],quem:m[1],l1:`Repasse ${m[1]} (${m[2]})`,v,pago:p.t,ls:p.ls})}
+      const p=pagoDe(x=>/repasse/.test(x.desc+" "+x.tipo)&&temNome(x.desc,m[1]));itens.push({tipo:"casa",nome:m[1],quem:m[1],l1:`Repasse ${m[1]} (${m[2]})`,l2:`Repasse ${m[2]}`,v,pago:p.t,ls:p.ls})}
     // 10% gerência dividido entre os gestores marcados "Sim" na EQUIPE
     const g=R.find(r=>/^ger[eê]ncia do grupo/i.test(S(r[0]))),gv=g?num(S(g[1])):0;
     const hE=E.findIndex(r=>/^nome$/i.test(S(r[0])));
     if(gv>0&&hE>=0){const gs=E.slice(hE+1).filter(r=>S(r[8])&&/^sim$/i.test(S(r[9]))).map(r=>S(r[8]));
       for(const n of gs){const p=pagoDe(x=>/10%|gerenc|gestao|gestor/.test(x.desc+" "+x.tipo)&&temNome(x.desc,n));
-        itens.push({tipo:"ger",nome:n,quem:n,l1:`10% gerência ${n}`,v:Math.round(gv/gs.length*100)/100,pago:p.t,ls:p.ls})}}
+        itens.push({tipo:"ger",nome:n,quem:n,l1:`10% gerência ${n}`,l2:"10% gerência",v:Math.round(gv/gs.length*100)/100,pago:p.t,ls:p.ls})}}
     // equipe: total a pagar por pessoa x DP lançado com o nome dela
-    if(hE>=0)for(const r of E.slice(hE+1)){const n=S(r[0]);if(!n)continue;if(/^total/i.test(n))break;const v=num(S(r[6]))||num(S(r[4]));if(!(v>0))continue;
+    const eqRows=[];if(hE>=0)for(const r of E.slice(hE+1)){const n=S(r[0]);if(!n)continue;if(/^total/i.test(n))break;eqRows.push(r)}
+    // nomes mais compridos primeiro (ex.: "Ana Célia" antes de "João", pra "faxina casa do João" não ir pro João)
+    eqRows.sort((a,b)=>S(b[0]).length-S(a[0]).length);
+    for(const r of eqRows){const n=S(r[0]);const v=num(S(r[6]))||num(S(r[4]));if(!(v>0))continue;
       const p=pagoDe(x=>!/10%|gerenc|repasse/.test(x.desc)&&(x.tipo==="dp"||/diaria|faxina|pagamento/.test(x.desc))&&temNome(x.desc,n)&&!/semanal/.test(x.desc));
-      const d=S(r[2]),vd=S(r[3]),b=num(S(r[5]));itens.push({tipo:"eq",nome:n,quem:n,l1:`Diárias ${n}${S(r[1])&&!/cozinha/i.test(S(r[1]))?` (${S(r[1]).toLowerCase()})`:""}`,det:d&&vd?`${d} × ${vd}${b>0?` + bônus ${brl(b)}`:""}`:"",v,pago:p.t,ls:p.ls})}
+      const d=S(r[2]),vd=S(r[3]),b=num(S(r[5]));itens.push({tipo:"eq",nome:n,quem:n,l1:`Diárias ${n}${S(r[1])&&!/cozinha/i.test(S(r[1]))?` (${S(r[1]).toLowerCase()})`:""}`,l2:`Diárias${S(r[1])?` ${S(r[1]).toLowerCase()}`:""}`,det:d&&vd?`${d} × ${vd}${b>0?` + bônus ${brl(b)}`:""}`:"",v,pago:p.t,ls:p.ls})}
     // custos sem código de lançamento (o que veio do Consolidado tem código na coluna oculta)
     const hC=C.findIndex(r=>/^item$/i.test(S(r[0]))&&/valor/i.test(S(r[2])));
     if(hC>=0)for(const r of C.slice(hC+1)){const n=S(r[0]),v=num(S(r[2]));if(!n||!(v>0)||/^[0-9a-f]{6,8}$/.test(S(r[4])))continue;
       const nb=sem(n.replace(/\(.*?\)/g,"")).trim(),p=pagoDe(x=>!/^dp$/.test(x.tipo)&&(Math.abs(x.v-v)<0.01||(nb.length>=3&&new RegExp("\\b"+nb.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(x.desc))));
-      itens.push({tipo:"custo",nome:n,l1:n,v,pago:p.t,ls:p.ls})}
+      itens.push({tipo:"custo",nome:n,l1:n,l2:n,v,pago:p.t,ls:p.ls})}
     for(const x of itens)x.falta=Math.round((x.v-x.pago)*100)/100;
     const abertos=itens.filter(x=>x.falta>0.5),ok=itens.filter(x=>x.falta<=0.5),T=abertos.reduce((a,x)=>a+x.falta,0);
-    pagCtx.itens=abertos;
-    const sec=[["casa","Donos das casas (80%)"],["ger","10% gerência"],["eq","Equipe"],["custo","Custos sem lançamento no Consolidado"]];
-    corpo.innerHTML=`<div class="tb-kpi"><div><small>Falta pagar</small><b>${brl(T)}</b></div><div><small>Itens em aberto</small><b>${abertos.length}</b></div><div><small>Já lançados</small><b>${ok.length}</b></div></div>
-      <p class="pp-dica">Toque num item pra pedir o pagamento no grupo GASTOS. Some daqui quando a saída for lançada no Consolidado com o evento ${esc(evT)}.</p>
-      ${sec.map(([t,tt])=>{const ls=abertos.filter(x=>x.tipo===t);return ls.length?`<h3 class="ap-sec">${tt}</h3><div class="ap-lista">${ls.map(x=>`<div class="lc" data-pag="${abertos.indexOf(x)}"><div class="lc-top"><b>${esc(x.l1)}</b><span class="lc-v">${valHTML({v:brl(x.falta)})}</span></div>${x.pago>0||x.det?`<div class="lc-res">${x.det?`<span>${esc(x.det)}</span>`:""}${x.pago>0?`<span><small>Já pago</small> ${brl(x.pago)} de ${brl(x.v)}</span>`:""}</div>`:""}</div>`).join("")}</div>`:""}).join("")||""}
-      ${!abertos.length?`<p class="vazio">Tudo pago 🙌</p>`:""}
+    // agrupa por quem recebe: custos pelo contato (nome ou categoria), o resto pelo nome da pessoa
+    for(const x of abertos){if(x.tipo==="custo"){const c=pagAcha(x);x.quem=c?String(c.v[0]||"").trim():x.nome}}
+    const chave=n=>sem(n).split(/\s+/)[0],gs=[];
+    for(const x of abertos){const k=chave(x.quem);let gp=gs.find(y=>y.k===k);if(!gp){gp={k,quem:x.quem,nome:x.quem,itens:[],falta:0,tipo:x.tipo};gs.push(gp)}
+      gp.itens.push(x);gp.falta=Math.round((gp.falta+x.falta)*100)/100;if(gp.tipo!==x.tipo)gp.tipo="pessoa";if(x.quem.length>gp.quem.length&&x.tipo!=="custo")gp.quem=gp.nome=x.quem}
+    for(const gp of gs)if(gp.itens.length===1&&gp.tipo==="custo"){gp.nome=gp.itens[0].nome}
+    gs.sort((a,b)=>b.falta-a.falta);pagCtx.itens=gs;
+    corpo.innerHTML=`<div class="tb-kpi"><div><small>Falta pagar</small><b>${brl(T)}</b></div><div><small>Pessoas a pagar</small><b>${gs.length}</b></div><div><small>Já lançados</small><b>${ok.length}</b></div></div>
+      <p class="pp-dica">Toque numa pessoa pra pedir o pagamento no grupo GASTOS, tudo junto numa mensagem só. Some daqui quando a saída for lançada no Consolidado com o evento ${esc(evT)}.</p>
+      ${gs.length?`<div class="ap-lista">${gs.map((gp,i)=>`<div class="lc" data-pag="${i}"><div class="lc-top"><b>${esc(gp.quem)}</b><span class="lc-v">${valHTML({v:brl(gp.falta)})}</span></div>
+        <div class="pag-it">${gp.itens.map(x=>`<div><span>${esc(x.tipo==="custo"?x.nome:x.l2)}${x.det?` <small>${esc(x.det)}</small>`:""}${x.pago>0?` <small>(já pago ${brl(x.pago)} de ${brl(x.v)})</small>`:""}</span><b>${brl(x.falta)}</b></div>`).join("")}</div></div>`).join("")}</div>`:`<p class="vazio">Tudo pago 🙌</p>`}
       ${ok.length?`<details class="ap-nota"><summary>Já lançados (${ok.length})</summary><p>${ok.map(x=>`${esc(x.l1)}: ${brl(x.v)}`).join("<br>")}</p></details>`:""}`;
     corpo.onclick=e=>{const c=e.target.closest("[data-pag]");if(c)pagDlg(pagCtx.itens[+c.dataset.pag])}}
   catch(e){corpo.innerHTML=`<p class="vazio">${esc(erroTxt(e))}</p>`}}
