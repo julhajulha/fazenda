@@ -381,6 +381,7 @@ body[data-mod=mapa]{--topo:#3f6e3c;--topo-ink:#fff;--topo-sub:#dcebd3;--topo-bt:
 .ho-at .tg{display:inline-block;width:auto;height:auto;font-style:normal;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600;margin-right:4px;vertical-align:1px}.ho-at em{font-style:normal;font-weight:500;color:#5f6661}
 .sd-k .kpi b.neg{color:#b3261e}.sd-tot{background:#1d3a2c!important}.sd-tot span,.sd-tot b{color:#fff!important}.sd-tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}.sd-dinheiro{background:#f3ead2;color:#6b4e10}.sd-conta{background:#e3efe6;color:#1d3a2c}.sd-apl{background:#e6e9f5;color:#3f4a8a}#sd-onde-w[hidden],#sd-desc-w[hidden]{display:none}
 .mz{color:#1d2a22}.mz .status,.mz .vazio{color:#5f6661!important}.pp-t,.pp-t b,.pp-l label{color:#1d2a22!important}.mz input:not([type=checkbox]){color:#1d2a22!important;background:#fff!important;-webkit-text-fill-color:#1d2a22}.mz input::placeholder{color:#8a918b!important;-webkit-text-fill-color:#8a918b}.mz a.btn.ok{display:inline-flex;align-items:center}
+.pp-dica{font-size:13px;opacity:.8;margin:4px 0 8px}.pp-dlg{position:fixed;inset:0;background:rgba(10,20,14,.45);display:none;align-items:flex-end;justify-content:center;z-index:80;padding:12px}.pp-dlg.on{display:flex}.pp-sh{background:#fff;color:#1d2a22;border-radius:18px;padding:16px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px;max-height:90vh;overflow:auto}.pp-sh .row{display:flex;gap:8px;flex-wrap:wrap}.pp-sh a.btn{text-decoration:none;display:inline-flex;align-items:center}.pp-sh input{color:#1d2a22;background:#fff;-webkit-text-fill-color:#1d2a22}.pp-sh .pp-pix{flex-wrap:wrap}.pp-sh .pp-pix input{flex:1 1 180px}.ap-lista .lc[data-li]{cursor:pointer}
 .pp-c{border:1px solid #e3e6e2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.pp-t{display:flex;justify-content:space-between;gap:10px;font-size:14px}.pp-c small{color:#5f6661}.pp-pix{display:flex;gap:6px}.pp-pix input{flex:1;min-width:0;padding:8px 10px;border:1px solid #d6dbd5;border-radius:10px;font:inherit}
 .pp-l{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto}.pp-l label{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 2px;color:#1d2a22}.pp-l label span{flex:1}.pp-l input{width:18px;height:18px;flex:none}
 .mz{background:#fff;border-radius:16px;padding:14px;margin:10px 0;display:flex;flex-direction:column;gap:10px}.mz[hidden]{display:none}.mz-tx{white-space:pre-wrap;font:14px/1.45 inherit;font-family:inherit;background:#eef3ec;border-radius:12px;padding:12px;margin:0;max-height:360px;overflow:auto;color:#1d2a22}.mz .row{display:flex;gap:8px;flex-wrap:wrap}.mz a.btn{text-decoration:none}
@@ -1163,29 +1164,32 @@ const isNum=v=>/^\s*-?\s*(R\$\s*)?-?[\d.]+(,\d+)?\s*%?\s*$/.test(v||"");
 function claro(hex){const m=/^#([0-9a-f]{6})$/i.exec(hex||"");if(!m)return true;const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return(r*299+g*587+b*114)/1000>140}
 async function verAba(box,id,aba,titulo,url,evNome){
   const ehES=id===CONSOLIDADO&&aba==="ENTRADAS E SAIDAS",ppTipo=id!==CONSOLIDADO&&id!==ALIM?(/^CUSTOS$/i.test(aba)?"custos":/^EQUIPE$/i.test(aba)?"equipe":""):"";
-  box.innerHTML=`<div class="vtopo"><h2>${esc(titulo||aba)}</h2><div class="row" style="margin:0">${ehES?'<button class="btn ok" data-lancar="1">+ Lançar</button>':""}${ppTipo?'<button class="btn ok" data-pp="1">Pedir pagamento</button>':""}<button class="btn" data-recarrega="1" aria-label="Atualizar">↻</button>${url?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="${esc(url)}">Abrir planilha</a>`:""}</div></div><div class="msg" role="status"></div><form class="cform" data-lform hidden></form>${ppTipo?'<div class="mz" data-ppbox hidden></div>':""}<div class="vcorpo"><p class="vazio">Carregando…</p></div>`;
+  box.innerHTML=`<div class="vtopo"><h2>${esc(titulo||aba)}</h2><div class="row" style="margin:0">${ehES?'<button class="btn ok" data-lancar="1">+ Lançar</button>':""}<button class="btn" data-recarrega="1" aria-label="Atualizar">↻</button>${url?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="${esc(url)}">Abrir planilha</a>`:""}</div></div><div class="msg" role="status"></div><form class="cform" data-lform hidden></form>${ppTipo?'<p class="pp-dica">Toque num item pra pedir o pagamento no grupo.</p>':""}<div class="vcorpo"><p class="vazio">Carregando…</p></div>`;
   const corpo=box.querySelector(".vcorpo"),msgb=box.querySelector(".msg");let dados=null;
   const carregar=async()=>{try{const r=await mcp.callTool(SRV,"fin_aba",{id,aba},{cache:false});dados=r.payload;(ehES?telaES:/^MAPA IMPRESS/i.test(aba)?telaMapa:/^H[ÓO]SPEDES$/i.test(aba)?telaHosp:telaApp)(corpo,dados)}catch(e){corpo.innerHTML=`<p class="vazio">${esc(/Operação desconhecida/.test(e.message||"")?"Falta atualizar o código no Apps Script para ler o financeiro.":erroTxt(e))}</p>`}};
   box.querySelector("[data-recarrega]").addEventListener("click",carregar);
-  if(ppTipo){const pb=box.querySelector("[data-ppbox]"),evn=String(evNome||"").replace(/^[A-Z]{3}\d{2}\s+/i,"").trim()||titulo;let pp=null;
-    const ppAcha=x=>{const L=tbD.CONTATOS||[],n=sem(x.nome),n1=n.split(" ")[0];return L.find(r=>sem(r.v[0]||"")===n)||L.find(r=>sem(String(r.v[0]||"").split(" ")[0])===n1)||(ppTipo==="custos"?L.find(r=>sem(r.v[1]||"")===n):null)};
+  if(ppTipo){const evn=String(evNome||"").replace(/^[A-Z]{3}\d{2}\s+/i,"").trim()||titulo;
     const evT=evn.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E)\b/g,w=>w.toLowerCase());
+    const ppAcha=x=>{const L=tbD.CONTATOS||[],n=sem(x.nome),n1=n.split(" ")[0];return L.find(r=>sem(r.v[0]||"")===n)||L.find(r=>sem(String(r.v[0]||"").split(" ")[0])===n1)||(ppTipo==="custos"?L.find(r=>sem(r.v[1]||"")===n):null)};
     const ppTx=x=>{const pix=x.c&&x.c.v[3],quem=x.c?String(x.c.v[0]||"").trim():"";
       const l1=ppTipo==="equipe"?`Diárias ${x.nome} ${evT}${x.det?`\n${x.det}`:""}`:`${x.nome} ${evT}`;
       return`🚨*PAGAR*\n\n${l1}\n*${brl(x.v)}*${pix?`\n\nPix${quem?" "+quem:""}: ${pix}`:""}`};
-    const des=()=>{for(const x of pp)x.c=ppAcha(x);
-      pb.innerHTML=`<p class="status" style="margin:0">Uma mensagem por ${ppTipo==="equipe"?"pessoa":"custo"}. O Pix vem dos Contatos (Manutenção › Contatos).</p>`+pp.map((x,i)=>{const pix=x.c&&x.c.v[3];
-        return`<div class="pp-c"><div class="pp-t"><b>${esc(x.txt)}</b><b>${brl(x.v)}</b></div>
-        ${pix?`<small>Pix: ${esc(pix)}</small>`:`<div class="pp-pix"><input data-pixi="${i}" placeholder="Pix de ${esc(x.nome)}" autocomplete="off"><button class="btn" data-pixs="${i}">Salvar Pix</button></div>`}
-        <div class="row"><button class="btn" data-ppc="${i}">Copiar</button><a class="btn ok" href="https://wa.me/?text=${encodeURIComponent(ppTx(x))}" target="_blank" rel="noopener">Mandar no grupo</a></div></div>`}).join("")};
-    box.querySelector("[data-pp]").addEventListener("click",async()=>{pb.hidden=!pb.hidden;if(pb.hidden)return;if(!dados){pb.innerHTML=`<p class="vazio">Carregando…</p>`;return}
-      pp=ppItens(ppTipo,dados.valores||[]);if(!pp.length){pb.innerHTML=`<p class="vazio">Não achei valores pra pedir.</p>`;return}des();
-      try{if(!tbD.CONTATOS)tbD.CONTATOS=(await aliCall("tab_ler",{aba:"CONTATOS"})).linhas;des()}catch{}});
-    pb.addEventListener("click",async e=>{const c=e.target.closest("[data-ppc]");if(c){try{await navigator.clipboard.writeText(ppTx(pp[+c.dataset.ppc]));toast("Mensagem copiada")}catch{toast("Não consegui copiar")}return}
-      const sv=e.target.closest("[data-pixs]");if(sv){const x=pp[+sv.dataset.pixs],pix=pb.querySelector(`[data-pixi="${sv.dataset.pixs}"]`).value.trim();if(!pix){toast("Digite o Pix");return}sv.disabled=true;
-        try{if(x.c){const v=x.c.v.slice();v[3]=pix;await aliCall("tab_salvar",{aba:"CONTATOS",linha:x.c.l,valores:v})}
-          else await aliCall("tab_salvar",{aba:"CONTATOS",linha:"",valores:[x.nome,ppTipo==="equipe"?"Equipe":"Outros","",pix,""]});
-          tbD.CONTATOS=(await aliCall("tab_ler",{aba:"CONTATOS"})).linhas;toast("Pix salvo nos Contatos ✓");des()}catch(err){toast(erroTxt(err));sv.disabled=false}}})}
+    let dlg=document.getElementById("pp-dlg");if(!dlg){dlg=document.createElement("div");dlg.id="pp-dlg";dlg.className="pp-dlg";document.body.appendChild(dlg);
+      dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-ppx]"))dlg.classList.remove("on")})}
+    const abre=x=>{x.c=ppAcha(x);const tx=ppTx(x),pix=x.c&&x.c.v[3];
+      dlg.innerHTML=`<div class="pp-sh" role="dialog" aria-label="Pedir pagamento"><div class="pp-t"><b>Pedir pagamento</b><button class="btn" data-ppx aria-label="Fechar">✕</button></div>
+        <pre class="mz-tx">${esc(tx)}</pre>
+        ${pix?"":`<div class="pp-pix"><input data-pixi placeholder="Pix de ${esc(x.nome)} (opcional)" autocomplete="off"><input data-pixn placeholder="Nome de quem recebe" value="${ppTipo==="equipe"?esc(x.nome):""}" autocomplete="off"><button class="btn" data-pixs>Salvar Pix</button></div>`}
+        <div class="row"><button class="btn" data-ppc>Copiar</button><a class="btn ok" href="https://wa.me/?text=${encodeURIComponent(tx)}" target="_blank" rel="noopener">Mandar no grupo</a></div></div>`;
+      dlg.classList.add("on");
+      dlg.querySelector("[data-ppc]").onclick=async()=>{try{await navigator.clipboard.writeText(tx);toast("Mensagem copiada")}catch{toast("Não consegui copiar")}};
+      const sv=dlg.querySelector("[data-pixs]");if(sv)sv.onclick=async()=>{const pixv=dlg.querySelector("[data-pixi]").value.trim(),nm=dlg.querySelector("[data-pixn]").value.trim()||x.nome;if(!pixv){toast("Digite o Pix");return}sv.disabled=true;
+        try{if(x.c){const v=x.c.v.slice();v[3]=pixv;await aliCall("tab_salvar",{aba:"CONTATOS",linha:x.c.l,valores:v})}
+          else await aliCall("tab_salvar",{aba:"CONTATOS",linha:"",valores:[nm,ppTipo==="equipe"?"Equipe":x.nome,"",pixv,""]});
+          tbD.CONTATOS=(await aliCall("tab_ler",{aba:"CONTATOS"})).linhas;toast("Pix salvo nos Contatos ✓");abre(x)}catch(err){toast(erroTxt(err));sv.disabled=false}}};
+    corpo.addEventListener("click",async e=>{if(e.target.closest("input,button,a,select,.lc-mais,.lc-det"))return;const c=e.target.closest(".lc[data-li]");if(!c||!dados)return;
+      const x=ppItens(ppTipo,dados.valores||[]).find(y=>y.i===+c.dataset.li);if(!x)return;
+      if(!tbD.CONTATOS){try{tbD.CONTATOS=(await aliCall("tab_ler",{aba:"CONTATOS"})).linhas}catch{}}abre(x)})}
   const bl=box.querySelector("[data-lancar]");if(bl)bl.addEventListener("click",()=>formLancar(box.querySelector("[data-lform]"),msgb,carregar));
   corpo.addEventListener("change",async e=>{const ip=e.target.closest("input[data-l]");if(!ip)return;ip.disabled=true;msgb.textContent="Salvando e recalculando…";msgb.className="msg ok";
     try{await mcp.callTool(SRV,"fin_celula",{id,aba,linha:+ip.dataset.l,coluna:+ip.dataset.c,valor:ip.value},{cache:false});const y=window.scrollY;await carregar();window.scrollTo(0,y);msgb.textContent="Atualizado.";setTimeout(()=>msgb.className="msg",1500)}
@@ -1259,10 +1263,10 @@ function valHTML(c,grande){if(c.e)return inputCel(c,grande?" grande":"");const n
 /* Itens das abas CUSTOS e EQUIPE das planilhas de grupo, pro pedido de pagamento */
 function ppItens(tipo,V){const out=[],S=c=>String(c??"").trim();
   if(tipo==="custos"){const h=V.findIndex(r=>/^item$/i.test(S(r[0]))&&/valor/i.test(S(r[2])));if(h<0)return out;
-    for(const r of V.slice(h+1)){const nome=S(r[0]),v=num(S(r[2]));if(!nome||!(v>0))continue;out.push({nome,txt:nome+(S(r[1])&&!/^alimenta/i.test(S(r[1]))&&S(r[1]).toLowerCase()!==nome.toLowerCase()?` (${S(r[1]).toLowerCase()})`:""),v,on:false})}}
+    for(const [k,r] of V.slice(h+1).entries()){const nome=S(r[0]),v=num(S(r[2]));if(!nome||!(v>0))continue;out.push({i:h+1+k,nome,txt:nome+(S(r[1])&&!/^alimenta/i.test(S(r[1]))&&S(r[1]).toLowerCase()!==nome.toLowerCase()?` (${S(r[1]).toLowerCase()})`:""),v,on:false})}}
   else{const h=V.findIndex(r=>/^nome$/i.test(S(r[0])));if(h<0)return out;
-    for(const r of V.slice(h+1)){const nome=S(r[0]);if(!nome)continue;if(/^total/i.test(nome))break;const v=num(S(r[6]))||num(S(r[4]));if(!(v>0))continue;
-      const d=S(r[2]),vd=S(r[3]),b=num(S(r[5]));out.push({nome,det:d&&vd?`${d} × ${vd}${b>0?` + bônus ${brl(b)}`:""}`:"",txt:`${nome}${S(r[1])?` (${S(r[1])})`:""}${d&&vd?` — ${d} ${+d===1?"diária":"diárias"} × ${vd}${b>0?` + bônus ${brl(b)}`:""}`:""}`,v,on:true})}}
+    for(const [k,r] of V.slice(h+1).entries()){const nome=S(r[0]);if(!nome)continue;if(/^total/i.test(nome))break;const v=num(S(r[6]))||num(S(r[4]));if(!(v>0))continue;
+      const d=S(r[2]),vd=S(r[3]),b=num(S(r[5]));out.push({i:h+1+k,nome,det:d&&vd?`${d} × ${vd}${b>0?` + bônus ${brl(b)}`:""}`:"",txt:`${nome}${S(r[1])?` (${S(r[1])})`:""}${d&&vd?` — ${d} ${+d===1?"diária":"diárias"} × ${vd}${b>0?` + bônus ${brl(b)}`:""}`:""}`,v,on:true})}}
   return out}
 function telaApp(corpo,d){const V=d.valores||[],E=d.estilo||{},O=d.ocultas||[];if(!V.length){corpo.innerHTML=`<p class="vazio">Aba vazia.</p>`;return}
   const B=blocos(celulas(V,E,O));let html="",primeiro=true;
@@ -1308,7 +1312,7 @@ function lista(hdr,rows,hcols){
   const rot=h=>/^(r\$|%)$/i.test(h.t.trim())?"":h.t;
   const totais=rows.filter(r=>/^(sub)?total/i.test(r[tit.x].v||r[0].v)),normais=rows.filter(r=>!totais.includes(r));
   const card=(r,tot)=>{const outros=hcols.filter(h=>h!==tit&&h!==dest&&(r[h.x].v||r[h.x].e));const titulo=r[tit.x].v||r[0].v||"—";
-    return`<div class="lc${tot?" tot":""}"${outros.length>3?' data-abre="1"':""}><div class="lc-top"><b>${esc(titulo)}</b>${dest&&(r[dest.x].v||r[dest.x].e)?`<span class="lc-v">${rot(dest)?`<small>${esc(rot(dest))}</small>`:""}${valHTML(r[dest.x])}</span>`:""}</div>
+    return`<div class="lc${tot?" tot":""}" data-li="${r[0].i}"${outros.length>3?' data-abre="1"':""}><div class="lc-top"><b>${esc(titulo)}</b>${dest&&(r[dest.x].v||r[dest.x].e)?`<span class="lc-v">${rot(dest)?`<small>${esc(rot(dest))}</small>`:""}${valHTML(r[dest.x])}</span>`:""}</div>
       ${outros.length?`<div class="lc-res">${outros.slice(0,3).map(h=>`<span>${rot(h)?`<small>${esc(rot(h))}</small> `:""}${valHTML(r[h.x])}</span>`).join("")}${outros.length>3?`<span class="lc-mais">ver tudo ▾</span>`:""}</div>
       ${outros.length>3?`<div class="lc-det">${outros.slice(3).map(h=>`<div><small>${esc(h.t||"")}</small>${valHTML(r[h.x])}</div>`).join("")}</div>`:""}`:""}</div>`};
   return`${normais.length>12?'<input class="vbusca ap-busca" type="search" placeholder="Buscar na lista" aria-label="Buscar na lista">':""}<div class="ap-lista">${normais.map(r=>card(r,false)).join("")}${totais.map(r=>card(r,true)).join("")}</div>`}
