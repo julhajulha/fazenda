@@ -348,7 +348,7 @@ table.mapa{width:100%;table-layout:fixed;border-collapse:collapse;border:1px sol
 .desce{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;min-width:58px;height:58px;padding:0 18px;border:0;border-radius:999px;background:#d9a92a;color:#1d3a2c;font:700 15px "DM Sans",sans-serif;box-shadow:0 6px 18px rgb(0 0 0 / .3);cursor:pointer}
 .desce[hidden]{display:none}.desce svg{width:26px;height:26px}.desce:not(.tem){padding:0;justify-content:center}.desce:active{transform:scale(.96)}.desce svg{transition:transform .2s}.desce.sobe svg{transform:rotate(180deg)}.desce.sobe{background:#fff;color:#1d3a2c}
 body[data-mod=eve]{--topo:#3b2a4f;--topo-ink:#fff;--topo-sub:#d9c8f0;--topo-bt:#d9c8f0;--topo-bt-ink:#2a1c3a;--bg:#3b2a4f}
-body[data-mod=eve] main{--ink:#fff;--mute:rgb(255 255 255 / .8);--line:rgb(255 255 255 / .28);color:var(--ink)}body[data-mod=eve] .trilha a{color:#d9c8f0}body[data-mod=eve] .sub button[aria-current=page]{background:#d9c8f0;border-color:#d9c8f0;color:#2a1c3a!important}body[data-mod=eve] main .sub{border-bottom-color:rgb(255 255 255 / .28)}
+body[data-mod=eve] main{--ink:#fff;--mute:rgb(255 255 255 / .8);--line:rgb(255 255 255 / .28);color:var(--ink)}body[data-mod=eve] .trilha a{color:#d9c8f0}[data-mod=eve] main .btn.ok{background:#d9c8f0;border-color:#d9c8f0;color:#2a1c3a!important}[data-mod=eve] main .btn:not(.ok):not(.del):not(.ghost){background:#fff;border-color:#fff;color:#2a1c3a!important}[data-mod=eve] main .hcard .btn:not(.ok):not(.del),[data-mod=eve] main .lc .btn:not(.ok):not(.del){border-color:#d9c8f0}body[data-mod=eve] .sub button[aria-current=page]{background:#d9c8f0;border-color:#d9c8f0;color:#2a1c3a!important}body[data-mod=eve] main .sub{border-bottom-color:rgb(255 255 255 / .28)}
 .trilha{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:15px}.trilha a{cursor:pointer;text-decoration:underline}.trilha span{opacity:.8}
 .evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px}
 .evt{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;background:#fff;color:#2a1c3a;border:0;border-radius:18px;padding:16px;min-height:118px;cursor:pointer;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
@@ -384,6 +384,7 @@ body[data-mod=mapa]{--topo:#3f6e3c;--topo-ink:#fff;--topo-sub:#dcebd3;--topo-bt:
 .bg-bt{position:fixed;top:max(12px,env(safe-area-inset-top));right:14px;z-index:70;width:44px;height:44px;border-radius:50%;border:0;background:#1d3a2c;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}.bg-dlg{position:fixed;inset:0;background:rgba(10,20,14,.45);z-index:90;display:flex;justify-content:center;align-items:flex-start;padding:max(60px,env(safe-area-inset-top)) 12px 12px}.bg-dlg[hidden]{display:none}.bg-sh{background:#fff;color:#1d2a22;border-radius:18px;width:100%;max-width:560px;max-height:80vh;display:flex;flex-direction:column;overflow:hidden}.bg-top{display:flex;gap:8px;padding:12px;border-bottom:1px solid #e3e6e2}.bg-top input{flex:1;min-width:0;font:inherit;font-size:17px;padding:10px 12px;border:1px solid #d6dbd5;border-radius:12px;color:#1d2a22;background:#fff}.bg-res{overflow:auto;padding:6px}#bg-x{background:#eef3ec!important;color:#1d2a22!important;border:0;border-radius:12px;min-width:44px;font-size:18px}.bg-res .vazio{color:#5f6661;padding:10px}.bg-it{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;color:#1d2a22;font:inherit}.bg-it:hover,.bg-it:focus{background:#eef3ec;outline:none}.bg-it small{color:#5f6661;font-size:12px}
 .osub-t{border-top:1px solid #d9d3c4;margin-bottom:10px}.osub-t span,.osub-t b{font-weight:700;color:#1d3a2c}
 .pag-it{display:flex;flex-direction:column;gap:3px;font-size:13px;margin-top:4px}.pag-it div{display:flex;justify-content:space-between;gap:10px}.pag-it small{opacity:.7}
+.pp-pix [data-pixs]{display:none!important}.pp-nota{font-size:12px;color:#5f6661;margin:-4px 0 0}
 .pp-dica{font-size:13px;opacity:.8;margin:4px 0 8px}.pp-dlg{position:fixed;inset:0;background:rgba(10,20,14,.45);display:none;align-items:flex-end;justify-content:center;z-index:80;padding:12px}.pp-dlg.on{display:flex}.pp-sh{background:#fff;color:#1d2a22;border-radius:18px;padding:16px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px;max-height:90vh;overflow:auto}.pp-sh .row{display:flex;gap:8px;flex-wrap:wrap}.pp-sh a.btn{text-decoration:none;display:inline-flex;align-items:center}.pp-sh input{color:#1d2a22;background:#fff;-webkit-text-fill-color:#1d2a22}.pp-sh .pp-pix{flex-wrap:wrap}.pp-sh .pp-pix input{flex:1 1 180px}.ap-lista .lc[data-li],.ap-lista .lc[data-pag]{cursor:pointer}
 .pp-c{border:1px solid #e3e6e2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.pp-t{display:flex;justify-content:space-between;gap:10px;font-size:14px}.pp-c small{color:#5f6661}.pp-pix{display:flex;gap:6px}.pp-pix input{flex:1;min-width:0;padding:8px 10px;border:1px solid #d6dbd5;border-radius:10px;font:inherit}
 .pp-l{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto}.pp-l label{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 2px;color:#1d2a22}.pp-l label span{flex:1}.pp-l input{width:18px;height:18px;flex:none}
@@ -1184,10 +1185,10 @@ async function verAba(box,id,aba,titulo,url,evNome){if(aba==="__PAG")return tela
     const abre=x=>{x.c=ppAcha(x);const tx=ppTx(x),pix=x.c&&x.c.v[3];
       dlg.innerHTML=`<div class="pp-sh" role="dialog" aria-label="Pedir pagamento"><div class="pp-t"><b>Pedir pagamento</b><button class="btn" data-ppx aria-label="Fechar">✕</button></div>
         <pre class="mz-tx">${esc(tx)}</pre>
-        ${pix?"":`<div class="pp-pix"><input data-pixi placeholder="Pix de ${esc(x.nome)} (opcional)" autocomplete="off"><input data-pixn placeholder="Nome de quem recebe" value="${ppTipo==="equipe"?esc(x.nome):""}" autocomplete="off"><button class="btn" data-pixs>Salvar Pix</button></div>`}
-        <div class="row"><button class="btn" data-ppc>Copiar</button><a class="btn ok" href="https://wa.me/?text=${encodeURIComponent(tx)}" target="_blank" rel="noopener">Mandar no grupo</a></div></div>`;
+        ${pix?"":`<div class="pp-pix"><input data-pixi placeholder="Pix de ${esc(x.nome)} (opcional)" autocomplete="off"><input data-pixn placeholder="Nome de quem recebe" value="${ppTipo==="equipe"?esc(x.nome):""}" autocomplete="off"><button class="btn" data-pixs hidden>Salvar Pix</button></div><p class="pp-nota">O Pix entra na mensagem e fica salvo nos Contatos quando você mandar ou copiar.</p>`}
+        <div class="row"><button class="btn" data-ppc>Copiar</button><button class="btn ok" data-ppm>Mandar no grupo</button></div></div>`;
       dlg.classList.add("on");
-      dlg.querySelector("[data-ppc]").onclick=async()=>{try{await navigator.clipboard.writeText(tx);toast("Mensagem copiada")}catch{toast("Não consegui copiar")}};
+      ppAcoes(dlg,tx);
       const sv=dlg.querySelector("[data-pixs]");if(sv)sv.onclick=async()=>{const pixv=dlg.querySelector("[data-pixi]").value.trim(),nm=dlg.querySelector("[data-pixn]").value.trim()||x.nome;if(!pixv){toast("Digite o Pix");return}sv.disabled=true;
         try{if(x.c){const v=x.c.v.slice();v[3]=pixv;await aliCall("tab_salvar",{aba:"CONTATOS",linha:x.c.l,valores:v})}
           else await aliCall("tab_salvar",{aba:"CONTATOS",linha:"",valores:[nm,ppTipo==="equipe"?"Equipe":x.nome,"",pixv,""]});
@@ -1265,6 +1266,13 @@ const conteudo=r=>r.filter(c=>c.v||(c.e&&!r.some(o=>o!==c&&o.e&&o.v)));
 function inputCel(c,extra=""){return`<input class="campo${extra}" value="${esc(c.v)}" data-l="${c.i}" data-c="${c.j}" inputmode="decimal" aria-label="Preencher">`}
 function valHTML(c,grande){if(c.e)return inputCel(c,grande?" grande":"");const n=vnum(c.v);return`<span class="${n!==null?"num":"txt"}${negCls(c.v)}">${esc(c.v)}</span>`}
 
+/* Link do WhatsApp: api.whatsapp.com mantém os emojis (o wa.me troca o 🚨 por um "?" no WhatsApp do computador) */
+const zapUrl=(t,tel)=>`https://api.whatsapp.com/send?${tel?`phone=${tel}&`:""}text=${encodeURIComponent(t)}`;
+/* Copiar / Mandar no grupo do pedido de pagamento: se digitou o Pix, ele entra na mensagem e é salvo nos Contatos */
+function ppAcoes(dlg,tx){const txF=()=>{const i=dlg.querySelector("[data-pixi]"),n=dlg.querySelector("[data-pixn]"),pv=i&&i.value.trim();return pv?`${tx}\n\nPix${n&&n.value.trim()?" "+n.value.trim():""}: ${pv}`:tx};
+  const salva=()=>{const sv=dlg.querySelector("[data-pixs]"),i=dlg.querySelector("[data-pixi]");if(sv&&i&&i.value.trim()&&sv.onclick)sv.onclick()};
+  dlg.querySelector("[data-ppc]").onclick=async()=>{const t=txF();try{await navigator.clipboard.writeText(t);toast("Mensagem copiada")}catch{toast("Não consegui copiar")}salva()};
+  dlg.querySelector("[data-ppm]").onclick=()=>{const t=txF();window.open(zapUrl(t),"_blank","noopener");salva()}}
 /* ---------- Aba virtual PAGAMENTOS das planilhas de grupo ----------
    O que o evento ainda tem pra pagar e que não apareceu como SAIDA (com o evento) no Consolidado:
    custos sem código de lançamento, diárias da equipe, 10% da gerência e o repasse aos donos das casas. */
@@ -1281,10 +1289,10 @@ function pagDlg(x){const {evT}=pagCtx;let dlg=document.getElementById("pp-dlg");
   const c=pagAcha(x),tx=pagTx(x,evT);
   dlg.innerHTML=`<div class="pp-sh" role="dialog" aria-label="Pedir pagamento"><div class="pp-t"><b>Pedir pagamento</b><button class="btn" data-ppx aria-label="Fechar">✕</button></div>
     <pre class="mz-tx">${esc(tx)}</pre>
-    ${c&&c.v[3]?"":`<div class="pp-pix"><input data-pixi placeholder="Pix (opcional)" autocomplete="off"><input data-pixn placeholder="Nome de quem recebe" value="${esc(x.quem||(x.tipo==="custo"?"":x.nome))}" autocomplete="off"><button class="btn" data-pixs>Salvar Pix</button></div>`}
-    <div class="row"><button class="btn" data-ppc>Copiar</button><a class="btn ok" href="https://wa.me/?text=${encodeURIComponent(tx)}" target="_blank" rel="noopener">Mandar no grupo</a></div></div>`;
+    ${c&&c.v[3]?"":`<div class="pp-pix"><input data-pixi placeholder="Pix (opcional)" autocomplete="off"><input data-pixn placeholder="Nome de quem recebe" value="${esc(x.quem||(x.tipo==="custo"?"":x.nome))}" autocomplete="off"><button class="btn" data-pixs hidden>Salvar Pix</button></div><p class="pp-nota">O Pix entra na mensagem e fica salvo nos Contatos quando você mandar ou copiar.</p>`}
+    <div class="row"><button class="btn" data-ppc>Copiar</button><button class="btn ok" data-ppm>Mandar no grupo</button></div></div>`;
   dlg.classList.add("on");
-  dlg.querySelector("[data-ppc]").onclick=async()=>{try{await navigator.clipboard.writeText(tx);toast("Mensagem copiada")}catch{toast("Não consegui copiar")}};
+  ppAcoes(dlg,tx);
   const sv=dlg.querySelector("[data-pixs]");if(sv)sv.onclick=async()=>{const pixv=dlg.querySelector("[data-pixi]").value.trim(),nm=dlg.querySelector("[data-pixn]").value.trim()||x.quem||x.nome;if(!pixv){toast("Digite o Pix");return}sv.disabled=true;
     try{if(c){const v=c.v.slice();v[3]=pixv;await aliCall("tab_salvar",{aba:"CONTATOS",linha:c.l,valores:v})}
       else await aliCall("tab_salvar",{aba:"CONTATOS",linha:"",valores:[nm,x.tipo==="custo"?x.nome:x.tipo==="casa"?"Outros":"Equipe","",pixv,""]});
@@ -1563,7 +1571,7 @@ function calcOrc(){const r=contaOrc(),box=$("orc-r");try{localStorage.setItem("o
   ${orc.ev?(()=>{const pg=pagosDe(orc.ev);if(!pg)return`<h3 style="margin-top:18px">Pagamentos</h3><p class="osub">${esCache&&!esCache.ls?"Não consegui ler as entradas do Consolidado.":"Buscando as entradas…"}</p>`;
     return`<h3 style="margin-top:18px">Pagamentos · ${esc(orc.ev)}</h3>${pg.ls.length?pg.ls.map(x=>`<div class="ol"><span>${esc(x.data)} · ${esc(x.desc)}</span><b>${brl(x.v)}</b></div>`).join(""):`<p class="osub">Nenhuma entrada com esse evento ainda.</p>`}<div class="ol"><span><b>Já pago</b></span><b>${brl(pg.tot)}</b></div><div class="ol${r.tot-pg.tot>0.005?" neg":""}"><span><b>Falta pagar</b></span><b>${brl(Math.max(0,r.tot-pg.tot))}</b></div>${pg.tot-r.tot>0.005?`<p class="oaviso">Pagaram ${brl(pg.tot-r.tot)} a mais que o total.</p>`:""}<button type="button" class="ghost" id="o-pagr">Atualizar pagamentos</button>`})():""}
   ${r.pag&&r.pag<10?`<p class="oaviso">O mínimo pra fechar o evento é de 10 pagantes. Aqui tem ${r.pag}.</p>`:""}
-  <div class="row"><a class="btn pri" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(txt)}">Mandar no WhatsApp</a><button class="btn" id="o-copiar">Copiar texto</button></div>`;
+  <div class="row"><a class="btn pri" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" href="${zapUrl(txt)}">Mandar no WhatsApp</a><button class="btn" id="o-copiar">Copiar texto</button></div>`;
   const pr=$("o-pagr");if(pr)pr.onclick=()=>{pr.textContent="Atualizando…";pagPuxa(true).then(calcOrc)};
   if(orc.ev&&!esCache)pagPuxa().then(calcOrc);
   $("o-copiar").onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast("Orçamento copiado")}catch{toast("Não consegui copiar")}}}
@@ -1673,7 +1681,7 @@ async function mzDesenhar(box){const p=box.querySelector("[data-mz]");if(!p)retu
   if(!tbD.CONTATOS&&mcp){aliCall("tab_ler",{aba:"CONTATOS"}).then(r=>{tbD.CONTATOS=r.linhas;mzDesenhar(box)}).catch(()=>{})}
   const tx=mzTexto(mzPessoa);let tel="";if(mzPessoa!=="Geral"){const c=(tbD.CONTATOS||[]).find(x=>sem(String(x.v[0]||"").split(" ")[0])===sem(mzPessoa.split(" ")[0]));tel=c?telZap(c.v[2]):""}
   p.innerHTML=`<div class="chips">${ps.map(n=>`<button data-mzp="${esc(n)}" aria-pressed="${n===mzPessoa}">${esc(n)}${n==="Geral"?"":` (${ab.filter(x=>x.v[3]===n).length})`}</button>`).join("")}</div>
-    <pre class="mz-tx">${esc(tx)}</pre><div class="row"><button class="btn" data-mzc>Copiar</button><a class="btn ok" href="https://wa.me/${tel}?text=${encodeURIComponent(tx)}" target="_blank" rel="noopener">${tel?`Mandar pra ${esc(mzPessoa)} no WhatsApp`:"Abrir no WhatsApp"}</a></div>`}
+    <pre class="mz-tx">${esc(tx)}</pre><div class="row"><button class="btn" data-mzc>Copiar</button><a class="btn ok" href="${zapUrl(tx,tel)}" target="_blank" rel="noopener">${tel?`Mandar pra ${esc(mzPessoa)} no WhatsApp`:"Abrir no WhatsApp"}</a></div>`}
 function formTab(box,aba,x){const C=TB[aba],f=box.querySelector("[data-tform]"),v=x?x.v:[];
   const lst={};f.innerHTML=`<h3>${x?"Editar":C.novo.replace("+ ","")}</h3>`+C.cols.map(([k,l,t,lg,op],i)=>{const val=v[i]||"",id="tf-"+k;
     if(t==="sel")return`<div><label for="${id}">${l}</label><select id="${id}" data-i="${i}">${op.map(o=>`<option${o===(val||op[aba==="MANUTENÇÃO"&&k==="pri"?1:0])?" selected":""}>${o}</option>`).join("")}</select></div>`;
@@ -1726,7 +1734,7 @@ function desenharLista(){const L=aliL,box=$("ali-box"),tem=tenho(),P=Object.from
     h+=`<div class="lj"><div class="lj-t"><h3>${esc(k)}<small>${f} pra comprar</small></h3><a class="btn" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" data-zl="${esc(k)}" href="#">WhatsApp</a></div>
     ${rs.map(r=>`<label class="it${tem.has(r[3])?" tem":""}"><input type="checkbox" data-it="${esc(r[3])}"${tem.has(r[3])?" checked":""}><b>${esc((r[1]+" "+r[2]).trim())}</b><span>${esc(r[3])}</span></label>`).join("")}</div>`}
   box.innerHTML=h;atualizaZap()}
-function atualizaZap(){const z=$("ll-zap");if(z)z.href="https://wa.me/?text="+encodeURIComponent(textoLista());for(const a of document.querySelectorAll("[data-zl]"))a.href="https://wa.me/?text="+encodeURIComponent(textoLista(a.dataset.zl))}
+function atualizaZap(){const z=$("ll-zap");if(z)z.href="https://api.whatsapp.com/send?text="+encodeURIComponent(textoLista());for(const a of document.querySelectorAll("[data-zl]"))a.href="https://api.whatsapp.com/send?text="+encodeURIComponent(textoLista(a.dataset.zl))}
 $("ali-box").addEventListener("change",async e=>{if(aliSub!=="lista")return;const t=e.target;
   if(t.dataset.it!==undefined){const s=tenho();if(t.checked)s.add(t.dataset.it);else s.delete(t.dataset.it);guardaTenho(s);const y=window.scrollY;desenharLista();window.scrollTo(0,y);return}
   if(t.dataset.p){t.disabled=true;try{await aliCall("ali_pessoas",{campo:t.dataset.p,valor:t.value});toast("Recalculando…");carregarLista()}catch(err){toast(aliErro(err));t.disabled=false}}});
@@ -1745,7 +1753,7 @@ async function carregarImp(){const box=$("ali-box");box.innerHTML=`<p class="vaz
   try{await aliFila;const r=await aliCall("ali_impressao");const ls=r.linhas.filter((x,i,a)=>x||(i>0&&a[i-1]));
     aliImpTxt=r.linhas.map(x=>TIT_RE.test(x)?`*${x}*`:x).join("\n").replace(/\n{3,}/g,"\n\n").trim();
     box.innerHTML=`<div class="vtopo"><h2>${esc(r.evento||"Cardápio")}</h2><div class="row" style="margin:0"><button class="btn" id="imp-rec" aria-label="Atualizar">↻</button></div></div>
-    <div class="row" style="margin:0 0 12px"><a class="btn pri" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(aliImpTxt)}">Mandar no WhatsApp</a><button class="btn" id="imp-copiar">Copiar</button><button class="btn" id="imp-enviar">Enviar cardápio pra planilha do evento</button></div>
+    <div class="row" style="margin:0 0 12px"><a class="btn pri" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" href="${zapUrl(aliImpTxt)}">Mandar no WhatsApp</a><button class="btn" id="imp-copiar">Copiar</button><button class="btn" id="imp-enviar">Enviar cardápio pra planilha do evento</button></div>
     <div class="imp">${ls.length?ls.map(x=>x?`<p${TIT_RE.test(x)?' class="t"':""}>${esc(x)}</p>`:`<p>&nbsp;</p>`).join(""):"<p>O cardápio está vazio.</p>"}</div>`}
   catch(e){box.innerHTML=`<p class="vazio">${esc(aliErro(e))}</p>`}}
 
@@ -2079,7 +2087,7 @@ function bloco(k){const f=fornec[k]||{},vs=vendas.filter(v=>String(v.prod).toUpp
     ...vs.map(v=>`• ${v.q} ${cap(v.nome)} (${cap(v.ev)}${v.data?", "+v.data:""}) — ${brl(v.vp)}`),`*Valor a repassar: ${brl(T)}*`,pagLinha(f)].join("\n")}
 const mensagem=k=>`*Repasse Lojinha Fazenda da Serra*\n\n`+bloco(k);
 function todas(){let ks=JSON.parse($("rep").dataset.k||"[]");return`*Repasses Lojinha Fazenda da Serra*\n\n`+ks.map(bloco).join("\n\n———\n\n")}
-const zap=t=>"https://wa.me/?text="+encodeURIComponent(t);
+const zap=t=>"https://api.whatsapp.com/send?text="+encodeURIComponent(t);
 $("rep").addEventListener("click",async e=>{const c=e.target.closest("[data-copy]"),p=e.target.closest("[data-pago]");
   if(c){try{await navigator.clipboard.writeText(mensagem(c.dataset.copy));c.textContent="Copiada!"}catch{c.textContent="Não consegui copiar"}}
   if(p){const k=p.dataset.pago;if(p.dataset.conf!=="1"){p.dataset.conf="1";p.textContent="Confirmar pagamento?";return}
