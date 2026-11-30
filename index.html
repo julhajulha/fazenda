@@ -380,6 +380,7 @@ body[data-mod=mapa]{--topo:#3f6e3c;--topo-ink:#fff;--topo-sub:#dcebd3;--topo-bt:
 .ho-agora{margin:4px 0 10px;color:#27500A}.ho-bts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.ho-bts .btn{min-height:38px;padding:0 12px;font-size:14px}
 .ho-at .tg{display:inline-block;width:auto;height:auto;font-style:normal;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600;margin-right:4px;vertical-align:1px}.ho-at em{font-style:normal;font-weight:500;color:#5f6661}
 .sd-k .kpi b.neg{color:#b3261e}.sd-tot{background:#1d3a2c!important}.sd-tot span,.sd-tot b{color:#fff!important}.sd-tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}.sd-dinheiro{background:#f3ead2;color:#6b4e10}.sd-conta{background:#e3efe6;color:#1d3a2c}.sd-apl{background:#e6e9f5;color:#3f4a8a}#sd-onde-w[hidden],#sd-desc-w[hidden]{display:none}
+.pp-c{border:1px solid #e3e6e2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.pp-t{display:flex;justify-content:space-between;gap:10px;font-size:14px}.pp-c small{color:#5f6661}.pp-pix{display:flex;gap:6px}.pp-pix input{flex:1;min-width:0;padding:8px 10px;border:1px solid #d6dbd5;border-radius:10px;font:inherit}
 .pp-l{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto}.pp-l label{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 2px;color:#1d2a22}.pp-l label span{flex:1}.pp-l input{width:18px;height:18px;flex:none}
 .mz{background:#fff;border-radius:16px;padding:14px;margin:10px 0;display:flex;flex-direction:column;gap:10px}.mz[hidden]{display:none}.mz-tx{white-space:pre-wrap;font:14px/1.45 inherit;font-family:inherit;background:#eef3ec;border-radius:12px;padding:12px;margin:0;max-height:360px;overflow:auto;color:#1d2a22}.mz .row{display:flex;gap:8px;flex-wrap:wrap}.mz a.btn{text-decoration:none}
 .ho-at .ho-fts{display:flex!important;flex-wrap:wrap;gap:5px;margin-top:7px}.ho-at .ho-fts button{width:72px;height:72px;flex:none}#ho-gal .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#ho-gal .gal button{aspect-ratio:1;border:0;padding:0;background:#e8ece6;border-radius:6px;overflow:hidden;cursor:pointer}#ho-gal .gal img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1166,16 +1167,21 @@ async function verAba(box,id,aba,titulo,url,evNome){
   const carregar=async()=>{try{const r=await mcp.callTool(SRV,"fin_aba",{id,aba},{cache:false});dados=r.payload;(ehES?telaES:/^MAPA IMPRESS/i.test(aba)?telaMapa:/^H[ÓO]SPEDES$/i.test(aba)?telaHosp:telaApp)(corpo,dados)}catch(e){corpo.innerHTML=`<p class="vazio">${esc(/Operação desconhecida/.test(e.message||"")?"Falta atualizar o código no Apps Script para ler o financeiro.":erroTxt(e))}</p>`}};
   box.querySelector("[data-recarrega]").addEventListener("click",carregar);
   if(ppTipo){const pb=box.querySelector("[data-ppbox]"),evn=String(evNome||"").replace(/^[A-Z]{3}\d{2}\s+/i,"").trim()||titulo;let pp=null;
-    const des=()=>{const it=pp.filter(x=>x.on),T=it.reduce((a,x)=>a+x.v,0);
-      const tx=`🚨 *PAGAR ${ppTipo==="equipe"?"EQUIPE ":""}— ${evn.toUpperCase()}*\n\n${it.map(x=>`• ${x.txt}: *${brl(x.v)}*${x.pix?`\n   Pix: ${x.pix}`:""}`).join("\n")}\n\n*Total: ${brl(T)}*`;
-      pb.innerHTML=`<p class="status" style="margin:0">Marque o que precisa ser pago:</p><div class="pp-l">${pp.map((x,i)=>`<label><input type="checkbox" data-ppi="${i}"${x.on?" checked":""}> <span>${esc(x.txt)}</span><b>${brl(x.v)}</b></label>`).join("")}</div>
-        ${it.length?`<pre class="mz-tx">${esc(tx)}</pre><div class="row"><button class="btn" data-ppc>Copiar</button><a class="btn ok" href="https://wa.me/?text=${encodeURIComponent(tx)}" target="_blank" rel="noopener">Abrir no WhatsApp</a></div>`:`<p class="vazio">Nada marcado.</p>`}`;
-      pb._tx=tx};
+    const ppAcha=x=>{const L=tbD.CONTATOS||[],n=sem(x.nome),n1=n.split(" ")[0];return L.find(r=>sem(r.v[0]||"")===n)||L.find(r=>sem(String(r.v[0]||"").split(" ")[0])===n1)||(ppTipo==="custos"?L.find(r=>sem(r.v[1]||"")===n):null)};
+    const ppTx=x=>`🚨 *PAGAR — ${evn.toUpperCase()}*\n\n${x.txt}\n*${brl(x.v)}*${x.c&&x.c.v[3]?`\n\nPix: ${x.c.v[3]}`:""}`;
+    const des=()=>{for(const x of pp)x.c=ppAcha(x);
+      pb.innerHTML=`<p class="status" style="margin:0">Uma mensagem por ${ppTipo==="equipe"?"pessoa":"custo"}. O Pix vem dos Contatos (Manutenção › Contatos).</p>`+pp.map((x,i)=>{const pix=x.c&&x.c.v[3],tel=x.c?telZap(x.c.v[2]):"";
+        return`<div class="pp-c"><div class="pp-t"><b>${esc(x.txt)}</b><b>${brl(x.v)}</b></div>
+        ${pix?`<small>Pix: ${esc(pix)}</small>`:`<div class="pp-pix"><input data-pixi="${i}" placeholder="Pix de ${esc(x.nome)}" autocomplete="off"><button class="btn" data-pixs="${i}">Salvar Pix</button></div>`}
+        <div class="row"><button class="btn" data-ppc="${i}">Copiar</button><a class="btn ok" href="https://wa.me/${tel}?text=${encodeURIComponent(ppTx(x))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`}).join("")};
     box.querySelector("[data-pp]").addEventListener("click",async()=>{pb.hidden=!pb.hidden;if(pb.hidden)return;if(!dados){pb.innerHTML=`<p class="vazio">Carregando…</p>`;return}
       pp=ppItens(ppTipo,dados.valores||[]);if(!pp.length){pb.innerHTML=`<p class="vazio">Não achei valores pra pedir.</p>`;return}des();
-      if(ppTipo==="equipe"){try{if(!tbD.CONTATOS)tbD.CONTATOS=(await aliCall("tab_ler",{aba:"CONTATOS"})).linhas;for(const x of pp){const c=tbD.CONTATOS.find(r=>r.v[3]&&sem(String(r.v[0]||"").split(" ")[0])===sem(x.nome.split(" ")[0]));if(c)x.pix=c.v[3]}des()}catch{}}});
-    pb.addEventListener("change",e=>{const c=e.target.closest("[data-ppi]");if(c){pp[+c.dataset.ppi].on=c.checked;des()}});
-    pb.addEventListener("click",async e=>{if(e.target.closest("[data-ppc]")){try{await navigator.clipboard.writeText(pb._tx);toast("Mensagem copiada")}catch{toast("Não consegui copiar")}}})}
+      try{if(!tbD.CONTATOS)tbD.CONTATOS=(await aliCall("tab_ler",{aba:"CONTATOS"})).linhas;des()}catch{}});
+    pb.addEventListener("click",async e=>{const c=e.target.closest("[data-ppc]");if(c){try{await navigator.clipboard.writeText(ppTx(pp[+c.dataset.ppc]));toast("Mensagem copiada")}catch{toast("Não consegui copiar")}return}
+      const sv=e.target.closest("[data-pixs]");if(sv){const x=pp[+sv.dataset.pixs],pix=pb.querySelector(`[data-pixi="${sv.dataset.pixs}"]`).value.trim();if(!pix){toast("Digite o Pix");return}sv.disabled=true;
+        try{if(x.c){const v=x.c.v.slice();v[3]=pix;await aliCall("tab_salvar",{aba:"CONTATOS",linha:x.c.l,valores:v})}
+          else await aliCall("tab_salvar",{aba:"CONTATOS",linha:"",valores:[x.nome,ppTipo==="equipe"?"Equipe":"Outros","",pix,""]});
+          tbD.CONTATOS=(await aliCall("tab_ler",{aba:"CONTATOS"})).linhas;toast("Pix salvo nos Contatos ✓");des()}catch(err){toast(erroTxt(err));sv.disabled=false}}})}
   const bl=box.querySelector("[data-lancar]");if(bl)bl.addEventListener("click",()=>formLancar(box.querySelector("[data-lform]"),msgb,carregar));
   corpo.addEventListener("change",async e=>{const ip=e.target.closest("input[data-l]");if(!ip)return;ip.disabled=true;msgb.textContent="Salvando e recalculando…";msgb.className="msg ok";
     try{await mcp.callTool(SRV,"fin_celula",{id,aba,linha:+ip.dataset.l,coluna:+ip.dataset.c,valor:ip.value},{cache:false});const y=window.scrollY;await carregar();window.scrollTo(0,y);msgb.textContent="Atualizado.";setTimeout(()=>msgb.className="msg",1500)}
@@ -1249,7 +1255,7 @@ function valHTML(c,grande){if(c.e)return inputCel(c,grande?" grande":"");const n
 /* Itens das abas CUSTOS e EQUIPE das planilhas de grupo, pro pedido de pagamento */
 function ppItens(tipo,V){const out=[],S=c=>String(c??"").trim();
   if(tipo==="custos"){const h=V.findIndex(r=>/^item$/i.test(S(r[0]))&&/valor/i.test(S(r[2])));if(h<0)return out;
-    for(const r of V.slice(h+1)){const nome=S(r[0]),v=num(S(r[2]));if(!nome||!(v>0))continue;out.push({txt:nome+(S(r[1])&&!/^alimenta/i.test(S(r[1]))&&S(r[1]).toLowerCase()!==nome.toLowerCase()?` (${S(r[1]).toLowerCase()})`:""),v,on:false})}}
+    for(const r of V.slice(h+1)){const nome=S(r[0]),v=num(S(r[2]));if(!nome||!(v>0))continue;out.push({nome,txt:nome+(S(r[1])&&!/^alimenta/i.test(S(r[1]))&&S(r[1]).toLowerCase()!==nome.toLowerCase()?` (${S(r[1]).toLowerCase()})`:""),v,on:false})}}
   else{const h=V.findIndex(r=>/^nome$/i.test(S(r[0])));if(h<0)return out;
     for(const r of V.slice(h+1)){const nome=S(r[0]);if(!nome)continue;if(/^total/i.test(nome))break;const v=num(S(r[6]))||num(S(r[4]));if(!(v>0))continue;
       const d=S(r[2]),vd=S(r[3]),b=num(S(r[5]));out.push({nome,txt:`${nome}${S(r[1])?` (${S(r[1])})`:""}${d&&vd?` — ${d} ${+d===1?"diária":"diárias"} × ${vd}${b>0?` + bônus ${brl(b)}`:""}`:""}`,v,on:true})}}
