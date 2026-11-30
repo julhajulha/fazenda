@@ -417,7 +417,7 @@ body[data-mod=mapa]{--topo:#3f6e3c;--topo-ink:#fff;--topo-sub:#dcebd3;--topo-bt:
 .hcard{background:#fff;color:#111;border:1px solid #e3e6e2;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}.hcard.alerta{border-color:#d9a92a;background:#fffaf0}
 .ht{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.ht b{font-size:17px;line-height:1.25}.hsub{margin:0;font-size:14px;color:#5f6661}
 .hm{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#5f6661}.hm b{color:#111}.hm .deve{color:#a3312a;font-weight:700}.hm .sobra{color:#7a5c12;font-weight:700}.hm .ok{color:#2e6b45;font-weight:700}
-.hcard .ghost{align-self:flex-start;padding:0;margin-top:2px}.hcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,46%),1fr));gap:8px;margin-top:6px}
+.hcard .ghost{align-self:flex-start;margin-top:4px;padding:8px 14px;border:1px solid #1d3a2c;border-radius:999px;color:#1d3a2c!important;text-decoration:none;font-weight:600;background:#fff}.hcard{cursor:pointer}.hcard .hcs label span{color:#3d4a42}.hcard .hcs input{color:#1d2a22;background:#fff}.hcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,46%),1fr));gap:8px;margin-top:6px}
 .hc{display:flex;flex-direction:column;gap:3px;margin:0;font-size:12px;color:#5f6661}.hc input{width:100%;min-height:40px}.hc-nova{margin-bottom:12px}
 .breve{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:40px 24px;text-align:center;color:var(--mute)}
 .breve h2{color:var(--ink);margin-bottom:8px}
@@ -1201,7 +1201,7 @@ async function verAba(box,id,aba,titulo,url,evNome){if(aba==="__PAG")return tela
     catch(err){msgb.textContent=erroTxt(err);msgb.className="msg err";ip.disabled=false}});
   corpo.addEventListener("input",e=>{const s=e.target.closest(".ap-busca");if(!s)return;const q=sem(s.value.trim());for(const c of s.nextElementSibling.children)c.hidden=!!q&&!sem(c.textContent).includes(q)});
   corpo.addEventListener("click",e=>{const c=e.target.closest(".lc[data-abre]");if(c&&!e.target.closest("input"))c.classList.toggle("aberto");
-    const he=e.target.closest("[data-hedit]");if(he){const x=he.nextElementSibling;x.hidden=!x.hidden;he.textContent=x.hidden?"Editar":"Fechar";return}
+    const he=e.target.closest("[data-hedit]")||(!e.target.closest("input,select,button,a,label,.hcs")&&e.target.closest(".hl .hcard")?.querySelector("[data-hedit]"));if(he){const x=he.nextElementSibling;x.hidden=!x.hidden;he.textContent=x.hidden?"Editar reserva":"Fechar";if(!x.hidden)x.querySelector("input")?.focus();return}
     const hn=e.target.closest("[data-hnova]");if(hn){const f=corpo.querySelector("[data-hform]");f.hidden=!f.hidden;if(!f.hidden)f.querySelector("input")?.focus()}});
   corpo.addEventListener("input",e=>{const s=e.target.closest(".hb");if(!s)return;const q=sem(s.value.trim());for(const c of corpo.querySelectorAll(".hl .hcard"))c.hidden=!!q&&!sem(c.querySelector(".ht").textContent).includes(q)});
   if(!mcp){corpo.innerHTML=`<p class="vazio">Sem conexão.</p>`;return}carregar()}
@@ -1227,11 +1227,11 @@ function telaHosp(corpo,d){const V=d.valores||[],E=d.estilo||{};
     <div class="hc-nova" data-hform="${vazia}" hidden>${vazia>=0?`<div class="hcard aberto"><b>Nova reserva</b><p class="hsub">Preencha e cada campo já salva na planilha.</p><div class="hcs">${campos(vazia)}</div></div>`:""}</div><div class="hl">`;
   for(const i of linhas){const r=V[i],ap=num(g(r,"ap")),semNome=!g(r,"n");
     const pes=[num(g(r,"ad"))&&`${g(r,"ad")} adulto${num(g(r,"ad"))>1?"s":""}`,num(g(r,"c7"))+num(g(r,"c6"))&&`${num(g(r,"c7"))+num(g(r,"c6"))} criança${num(g(r,"c7"))+num(g(r,"c6"))>1?"s":""}`,num(g(r,"noi"))&&`${g(r,"noi")} noite${num(g(r,"noi"))>1?"s":""}`].filter(Boolean).join(" · ");
-    h+=`<div class="hcard${semNome?" alerta":""}"><div class="ht"><b>${esc(g(r,"n")||"Linha sem nome")}</b>${g(r,"ac")?`<span class="tag2">${esc(g(r,"ac"))}${g(r,"q")?" · quarto "+esc(g(r,"q")):""}</span>`:`<span class="tag2 atr">sem acomodação</span>`}</div>
+    h+=`<div class="hcard${semNome?" alerta":""}"><div class="ht"><b>${esc(g(r,"n")||"Linha sem nome")}</b>${g(r,"ac")?`<span class="tag2">${esc(g(r,"ac"))}${g(r,"q")?(/^sem/i.test(g(r,"q"))?" · "+esc(g(r,"q")):" · quarto "+esc(g(r,"q"))):""}</span>`:`<span class="tag2 atr">sem acomodação</span>`}</div>
       ${pes?`<p class="hsub">${esc(pes)}</p>`:""}
       <div class="hm"><span>Total <b>${esc(g(r,"tot")||"—")}</b></span><span>Pago <b>${esc(g(r,"pago")||"—")}</b></span><span class="${ap>0?"deve":ap<0?"sobra":"ok"}">${ap>0?"Falta "+esc(g(r,"ap")):ap<0?"Pagou a mais "+esc(g(r,"ap").replace("-","")):"Quitado"}</span></div>
       ${g(r,"rest")?`<p class="hsub">🍽️ ${esc(g(r,"rest"))}</p>`:""}${g(r,"obs")?`<p class="hsub">📝 ${esc(g(r,"obs"))}</p>`:""}
-      <button class="ghost" data-hedit>Editar</button><div class="hcs" hidden>${campos(i)}</div></div>`}
+      <button class="ghost" data-hedit>Editar reserva</button><div class="hcs" hidden>${campos(i)}</div></div>`}
   corpo.innerHTML=h+`</div>`}
 /* Mapa dos quartos no formato de impressão */
 const ehNum=c=>/^\s*\d{1,2}\b/.test(String(c||""));
