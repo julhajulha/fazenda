@@ -1394,13 +1394,13 @@ function compara(hdr,rows,hcols){const cols=hcols.slice(1);
 function lista(hdr,rows,hcols){
   const tit=hcols.find(h=>/evento|item|reserva|produto|nome|descri|conta|tipo|despesa|categoria/i.test(h.t)&&rows.some(r=>r[h.x].v&&vnum(r[h.x].v)===null))||hcols[0];
   const numCols=hcols.filter(h=>h!==tit&&rows.some(r=>vnum(r[h.x].v)!==null||r[h.x].e));
-  const dest=numCols.find(h=>/lucro final|receita esperada|previs|total cobrado|total que entrou|valor|total|^r\$/i.test(h.t))||numCols[numCols.length-1];
+  const dest=numCols.find(h=>/lucro final|receita esperada|previs|total cobrado|total que entrou|valor|total|^r\$/i.test(h.t))||numCols.filter(h=>!rows.some(r=>/%\s*$/.test(String(r[h.x].v||"")))).pop();
   const rot=h=>/^(r\$|%)$/i.test(h.t.trim())?"":h.t;
   const totais=rows.filter(r=>/^(sub)?total/i.test(r[tit.x].v||r[0].v)),normais=rows.filter(r=>!totais.includes(r));
-  const card=(r,tot)=>{const outros=hcols.filter(h=>h!==tit&&h!==dest&&(r[h.x].v||r[h.x].e));const titulo=r[tit.x].v||r[0].v||"—";
-    return`<div class="lc${tot?" tot":""}" data-li="${r[0].i}"${outros.length>3?' data-abre="1"':""}><div class="lc-top"><b>${esc(titulo)}</b>${dest&&(r[dest.x].v||r[dest.x].e)?`<span class="lc-v">${rot(dest)?`<small>${esc(rot(dest))}</small>`:""}${valHTML(r[dest.x])}</span>`:""}</div>
-      ${outros.length?`<div class="lc-res">${outros.slice(0,3).map(h=>`<span>${rot(h)?`<small>${esc(rot(h))}</small> `:""}${valHTML(r[h.x])}</span>`).join("")}${outros.length>3?`<span class="lc-mais">ver tudo ▾</span>`:""}</div>
-      ${outros.length>3?`<div class="lc-det">${outros.slice(3).map(h=>`<div><small>${esc(h.t||"")}</small>${valHTML(r[h.x])}</div>`).join("")}</div>`:""}`:""}</div>`};
+  const card=(r,tot)=>{const outros=hcols.filter(h=>h!==tit&&h!==dest&&(r[h.x].v||r[h.x].e)),lim=outros.length<=4?4:3;const titulo=r[tit.x].v||r[0].v||"—";
+    return`<div class="lc${tot?" tot":""}" data-li="${r[0].i}"${outros.length>lim?' data-abre="1"':""}><div class="lc-top"><b>${esc(titulo)}</b>${dest&&(r[dest.x].v||r[dest.x].e)?`<span class="lc-v">${rot(dest)?`<small>${esc(rot(dest))}</small>`:""}${valHTML(r[dest.x])}</span>`:""}</div>
+      ${outros.length?`<div class="lc-res">${outros.slice(0,lim).map(h=>`<span>${rot(h)?`<small>${esc(rot(h))}</small> `:""}${valHTML(r[h.x])}</span>`).join("")}${outros.length>lim?`<span class="lc-mais">ver tudo ▾</span>`:""}</div>
+      ${outros.length>lim?`<div class="lc-det">${outros.slice(lim).map(h=>`<div><small>${esc(h.t||"")}</small>${valHTML(r[h.x])}</div>`).join("")}</div>`:""}`:""}</div>`};
   return`${normais.length>12?'<input class="vbusca ap-busca" type="search" placeholder="Buscar na lista" aria-label="Buscar na lista">':""}<div class="ap-lista">${normais.map(r=>card(r,false)).join("")}${totais.map(r=>card(r,true)).join("")}</div>`}
 
 /* ---- Entradas e saídas com cara de app ---- */
