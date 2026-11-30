@@ -1311,7 +1311,7 @@ async function telaPag(box,id,url){
     eqRows.sort((a,b)=>S(b[0]).length-S(a[0]).length);
     for(const r of eqRows){const n=S(r[0]);const v=num(S(r[6]))||num(S(r[4]));if(!(v>0))continue;
       const p=pagoDe(x=>!/10%|gerenc|repasse/.test(x.desc)&&(x.tipo==="dp"||/diaria|faxina|pagamento/.test(x.desc))&&temNome(x.desc,n)&&!/semanal/.test(x.desc));
-      const d=S(r[2]),vd=S(r[3]),b=num(S(r[5]));itens.push({tipo:"eq",nome:n,quem:n,l1:`Diárias ${n}${S(r[1])&&!/cozinha/i.test(S(r[1]))?` (${S(r[1]).toLowerCase()})`:""}`,l2:`Diárias${S(r[1])?` ${S(r[1]).toLowerCase()}`:""}`,det:d&&vd?`${d} × ${vd}${b>0?` + bônus ${brl(b)}`:""}`:"",v,pago:p.t,ls:p.ls})}
+      const d=S(r[2]),vd=S(r[3]),b=num(S(r[5]));itens.push({tipo:"eq",nome:n,quem:n,l1:/^p[aã]o/i.test(S(r[1]))?`Pão ${n}`:`Diárias ${n}${S(r[1])&&!/cozinha/i.test(S(r[1]))?` (${S(r[1]).toLowerCase()})`:""}`,l2:/^p[aã]o/i.test(S(r[1]))?"Pão":`Diárias${S(r[1])?` ${S(r[1]).toLowerCase()}`:""}`,det:d&&vd?`${d} × ${vd}${b>0?` + bônus ${brl(b)}`:""}`:"",v,pago:p.t,ls:p.ls})}
     // custos sem código de lançamento (o que veio do Consolidado tem código na coluna oculta)
     const hC=C.findIndex(r=>/^item$/i.test(S(r[0]))&&/valor/i.test(S(r[2])));
     if(hC>=0)for(const r of C.slice(hC+1)){const n=S(r[0]),v=num(S(r[2]));if(!n||!(v>0)||/^[0-9a-f]{6,8}$/.test(S(r[4])))continue;
