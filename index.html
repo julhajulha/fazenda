@@ -1651,7 +1651,7 @@ function desenharTab(box,aba){const C=TB[aba],ls=tbD[aba]||[],q=sem(tbQ[aba]||""
   const cats=aba==="CONTATOS"?["Todas",...new Set(ls.map(x=>x.v[1]).filter(Boolean))]:C.filtros;
   if(aba==="INVESTIMENTOS"){const P=ls.reduce((s,x)=>s+num(x.v[2]),0),G=ls.reduce((s,x)=>s+num(x.v[3]),0);h+=`<div class="tb-kpi"><div><small>Previsto</small><b>${brl(P)}</b></div><div><small>Já gasto</small><b>${brl(G)}</b></div><div><small>Falta</small><b>${brl(Math.max(0,P-G))}</b></div></div>`}
   if(aba==="MANUTENÇÃO"){const ab=ls.filter(x=>x.v[5]!=="Feito");h+=`<div class="tb-kpi"><div><small>A fazer</small><b>${ls.filter(x=>(x.v[5]||"A fazer")==="A fazer").length}</b></div><div><small>Fazendo</small><b>${ls.filter(x=>x.v[5]==="Fazendo").length}</b></div><div><small>Urgentes abertos</small><b>${ab.filter(x=>x.v[2]==="Alta").length}</b></div></div>`}
-  h+=`<div class="tb-top"><input type="search" data-tq placeholder="Buscar" value="${esc(tbQ[aba]||"")}">${aba==="MANUTENÇÃO"?`<button class="btn" data-tzap>Mensagem</button>`:""}<button class="btn ok" data-tnovo>${C.novo}</button></div>${aba==="MANUTENÇÃO"?`<div class="mz" data-mz hidden></div>`:""}<div class="chips">${cats.map(c=>`<button data-tf="${esc(c)}" aria-pressed="${c===f}">${esc(c)}</button>`).join("")}</div><form class="tbf" data-tform hidden></form>`;
+  h+=`<div class="tb-top"><input type="search" data-tq placeholder="Buscar" value="${esc(tbQ[aba]||"")}">${aba==="MANUTENÇÃO"?`<button class="btn" data-tzap>Mensagem</button><button class="btn" data-texp>Exportar</button>`:""}<button class="btn ok" data-tnovo>${C.novo}</button></div>${aba==="MANUTENÇÃO"?`<div class="mz" data-mz hidden></div><div class="mz" data-ex hidden></div>`:""}<div class="chips">${cats.map(c=>`<button data-tf="${esc(c)}" aria-pressed="${c===f}">${esc(c)}</button>`).join("")}</div><form class="tbf" data-tform hidden></form>`;
   let vs=ls.filter(x=>!q||sem(x.v.join(" ")).includes(q));
   if(aba==="CONTATOS"){if(f!=="Todas")vs=vs.filter(x=>x.v[1]===f);vs.sort((a,b)=>(a.v[1]+a.v[0]).localeCompare(b.v[1]+b.v[0],"pt"))}
   else{if(f!=="Todos")vs=vs.filter(x=>(x.v[5]||C.filtros[0])===f);const pr={Alta:0,"Média":1,Baixa:2};vs.sort((a,b)=>(pr[a.v[2]]??3)-(pr[b.v[2]]??3)||(dISO(a.v[4])||"9").localeCompare(dISO(b.v[4])||"9"))}
@@ -1676,6 +1676,19 @@ function mzTexto(pessoa){const ab=mzAbertos().sort(mzOrd),hoje=new Date().toLoca
   const gs={};for(const x of ab){const k=x.v[3]||"Sem responsável";(gs[k]=gs[k]||[]).push(x)}
   const ks=Object.keys(gs).sort((a,b)=>(a==="Sem responsável")-(b==="Sem responsável")||a.localeCompare(b,"pt"));
   return`*MANUTENÇÃO · PENDÊNCIAS*\n_${hoje} · ${ab.length} em aberto_\n\n${ks.map(k=>`*${k.toUpperCase()}*\n${gs[k].map(x=>mzLinha(x)).join("\n")}`).join("\n\n")}\n\n🔴 urgente · 🟡 média · ⚪ baixa`}
+/* Exportar lista de manutenção (CSV) com filtro de período pelo prazo */
+let exDe="",exAte="",exSt="Todos";
+function exLista(){const de=exDe,ate=exAte;return(tbD["MANUTENÇÃO"]||[]).filter(x=>x.v[0]).filter(x=>{const st=x.v[5]||"A fazer";if(exSt==="Em aberto"?st==="Feito":exSt!=="Todos"&&st!==exSt)return false;
+  if(!de&&!ate)return true;const i=dISO(x.v[4]);if(!i)return false;return(!de||i>=de)&&(!ate||i<=ate)}).sort(mzOrd)}
+function exCSV(ls){const q=t=>{t=String(t??"").replace(/\s+/g," ").trim();if(/^[=+\-@]/.test(t))t="'"+t;return'"'+t.replace(/"/g,'""')+'"'};
+  const cab=["O que","Onde","Prioridade","Responsável","Prazo","Status","Custo (R$)","Observação"];
+  return"\ufeff"+[cab,...ls.map(x=>[0,1,2,3,4,5,6,7].map(i=>x.v[i]||""))].map(r=>r.map(q).join(";")).join("\r\n")}
+function exDesenhar(box){const p=box.querySelector("[data-ex]");if(!p)return;
+  p.innerHTML=`<b>Exportar lista de manutenção</b><small class="status">Filtra pela data do <b>Prazo</b>. Deixe as datas vazias para exportar tudo.</small>
+  <div class="tbf" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="ex-de">De</label><input id="ex-de" type="date" value="${esc(exDe)}"></div><div><label for="ex-ate">Até</label><input id="ex-ate" type="date" value="${esc(exAte)}"></div>
+  <div class="lg" style="grid-column:1/-1"><label for="ex-st">Status</label><select id="ex-st">${["Todos","Em aberto","A fazer","Fazendo","Feito"].map(o=>`<option${o===exSt?" selected":""}>${o}</option>`).join("")}</select></div></div>
+  <small class="status" data-excnt></small><div class="row"><button class="btn ok" data-exbx>Baixar planilha (CSV)</button><button class="btn" data-excp>Copiar lista</button></div>`;exCont(box)}
+function exCont(box){const n=exLista().length,c=box.querySelector("[data-excnt]");if(c)c.textContent=n+(n===1?" item na lista":" itens na lista")}
 async function mzDesenhar(box){const p=box.querySelector("[data-mz]");if(!p)return;const ab=mzAbertos();
   const ps=["Geral",...new Set(ab.map(x=>x.v[3]).filter(Boolean))];if(!ps.includes(mzPessoa))mzPessoa="Geral";
   if(!tbD.CONTATOS&&mcp){aliCall("tab_ler",{aba:"CONTATOS"}).then(r=>{tbD.CONTATOS=r.linhas;mzDesenhar(box)}).catch(()=>{})}
@@ -1694,11 +1707,15 @@ function formTab(box,aba,x){const C=TB[aba],f=box.querySelector("[data-tform]"),
 async function salvarLinha(box,aba,linha,valores,msg){try{await aliCall("tab_salvar",{aba,linha,valores});toast(msg||"Salvo ✓");abrirTab(box,aba)}catch(e){toast(erroTxt(e))}}
 for(const id of["man-box","con-box"]){const box=$(id);
   box.addEventListener("input",e=>{const t=e.target;if(t.dataset.tq!==undefined){const aba=box.dataset.aba;tbQ[aba]=t.value;const p=t.selectionStart;desenharTab(box,aba);const n=box.querySelector("[data-tq]");n.focus();n.setSelectionRange(p,p)}});
+  box.addEventListener("change",e=>{const t=e.target;if(t.id==="ex-de")exDe=t.value;else if(t.id==="ex-ate")exAte=t.value;else if(t.id==="ex-st")exSt=t.value;else return;exCont(box)});
   box.addEventListener("submit",e=>{e.preventDefault();const f=e.target,aba=box.dataset.aba,C=TB[aba];const vals=C.cols.map((c,i)=>{const el=f.querySelector(`[data-i="${i}"]`);if(!el)return"";return el.dataset.data?dBR(el.value):el.value.trim()});
     if(!vals[0]){toast("Preencha o primeiro campo");return}f.querySelector("[type=submit]").disabled=true;salvarLinha(box,aba,f.dataset.l,vals)});
   box.addEventListener("click",async e=>{const aba=box.dataset.aba,t=e.target;
     const tf=t.closest("[data-tf]");if(tf){tbF[aba]=tf.dataset.tf;desenharTab(box,aba);return}
     if(t.closest("[data-tnovo]")){formTab(box,aba,null);return}
+    if(t.closest("[data-texp]")){const p=box.querySelector("[data-ex]");p.hidden=!p.hidden;if(!p.hidden)exDesenhar(box);return}
+    if(t.closest("[data-exbx]")){const ls=exLista();if(!ls.length){toast("Nenhum item nesse período");return}const b=new Blob([exCSV(ls)],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="manutencao"+(exDe||exAte?"_"+(exDe||"inicio")+"_a_"+(exAte||"hoje"):"")+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(ls.length+" itens exportados");return}
+    if(t.closest("[data-excp]")){const ls=exLista();const tx=ls.map(x=>[x.v[0],x.v[1],x.v[2],x.v[3],x.v[4],x.v[5],x.v[6],x.v[7]].map(z=>String(z||"").replace(/\s+/g," ").trim()).join("\t")).join("\n");try{await navigator.clipboard.writeText(tx);toast("Lista copiada")}catch{toast("Não consegui copiar")}return}
     if(t.closest("[data-tzap]")){const p=box.querySelector("[data-mz]");p.hidden=!p.hidden;if(!p.hidden)mzDesenhar(box);return}
     const mzp=t.closest("[data-mzp]");if(mzp){mzPessoa=mzp.dataset.mzp;mzDesenhar(box);return}
     if(t.closest("[data-mzc]")){const tx=mzTexto(mzPessoa);try{await navigator.clipboard.writeText(tx);toast("Mensagem copiada")}catch{toast("Não consegui copiar")}return}
