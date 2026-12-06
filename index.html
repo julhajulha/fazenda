@@ -1725,7 +1725,7 @@ for(const id of["man-box","con-box"]){const box=$(id);
     const px=t.closest("[data-pix]");if(px){try{await navigator.clipboard.writeText(px.dataset.pix);toast("Pix copiado")}catch{toast(px.dataset.pix)}return}
     if(t.closest("a"))return;
     const c=t.closest("[data-tl]");if(!c)return;const x=(tbD[aba]||[]).find(r=>r.l===+c.dataset.tl);if(!x)return;
-    const st=t.closest("[data-st]");if(st){const v=x.v.slice();v[5]=st.dataset.st;st.disabled=true;salvarLinha(box,aba,x.l,v,st.dataset.st==="Feito"?"Feito ✓":"Em andamento");return}
+    const st=t.closest("[data-st]");if(st){if(st.dataset.st==="Feito"&&!confirm(`Já foi feito mesmo?\n\n${x.v[0]||""}`))return;const v=x.v.slice();v[5]=st.dataset.st;st.disabled=true;salvarLinha(box,aba,x.l,v,st.dataset.st==="Feito"?"Feito ✓":"Em andamento");return}
     formTab(box,aba,x)})}
 
 /* lista de compras */
