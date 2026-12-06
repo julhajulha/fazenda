@@ -781,7 +781,7 @@ async function abrirEventos(){evTrilha();const box=$("ev-box");box.innerHTML=`<p
   catch(e){box.innerHTML=`<p class="vazio">${esc(erroTxt(e))}</p>`}}
 let evR=null,evAba="__resumo",evIr=null,evAbaIr=null;
 async function evResumo(box){evR=(await mcp.callTool(SRV,"ev_resumo",{id:ev.pl.id},{cache:false})).payload;evAba=evAbaIr||"__resumo";evAbaIr=null;evDesenha(box)}
-function evDesenha(box){const r=evR,k=r.kv||{},g=n=>k[n]??"";
+function evDesenha(box){const r=evR,k=r.kv||{},g=n=>{if(k[n]!==undefined)return k[n];const c=Object.keys(k).find(x=>x.trim().startsWith(n));return c?k[c]:""};
   const nav=`<nav class="sub" id="ev-sub"><button data-eva="__resumo"${evAba==="__resumo"?' aria-current="page"':""}>Resumo</button>${temPag(r.abas)?`<button data-eva="__PAG"${evAba==="__PAG"?' aria-current="page"':""}>Pagamentos</button>`:""}${r.abas.filter(a=>a!=="RESUMO").map(a=>`<button data-eva="${esc(a)}"${a===evAba?' aria-current="page"':""}>${esc(cap(a))}</button>`).join("")}</nav>`;
   let h=`<div class="ev-cab"><h2>${esc(cap(r.evento||evNome(r.nome)))}</h2>${r.inicio?`<p>${esc(r.inicio)}${r.fim?" a "+esc(r.fim):""}</p>`:""}</div>`+nav;
   if(evAba!=="__resumo"){box.innerHTML=h+`<div id="ev-aba"></div>`;verAba($("ev-aba"),ev.pl.id,evAba,cap(evAba),r.url,ev.pl.nome);return}
