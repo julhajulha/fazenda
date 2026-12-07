@@ -521,6 +521,7 @@ body[data-mod=mapa]{--topo:#3f6e3c;--topo-ink:#fff;--topo-sub:#dcebd3;--topo-bt:
       <div class="kpi"><span>Repasse aos produtores</span><b id="vk-prod">—</b></div>
       <div class="kpi"><span>Itens vendidos</span><b id="vk-it">—</b></div>
     </div>
+    <div class="row" id="vd-zaprow" hidden style="margin:0 0 12px"><a class="btn pri" id="vd-zap" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="#">Exportar vendas pro WhatsApp</a><button class="btn" id="vd-zap-reset" type="button">Recomeçar</button></div>
     <div class="vgr" id="vd-list"><p class="vazio">Carregando…</p></div>
     <p class="status" id="vd-nota" style="margin-top:10px"></p>
     </div>
@@ -1859,6 +1860,7 @@ function renderVendas(){
   $("vk-tot").textContent=brl(T);$("vk-faz").textContent=brl(F);$("vk-prod").textContent=brl(P);$("vk-it").textContent=I;
   const rowsOk=new Set(vs.map(v=>v.row)),gs=porPessoa(vendas).filter(g=>g.itens.some(v=>rowsOk.has(v.row))),mostra=gs.slice().reverse().slice(0,150);
   $("vd-list").innerHTML=mostra.length?mostra.map(g=>cartaoVenda(g,true,pr)).join(""):`<p class="vazio">Nenhuma venda com esses filtros.</p>`;
+  vzGs=gs;vzSeq=0;vzUpd();
   $("vd-nota").textContent=(gs.length>150?`Mostrando as 150 vendas mais recentes de ${gs.length}. Os totais somam todas. `:`${gs.length} ${gs.length===1?"venda":"vendas"}. `)+"Nas vendas antigas sem nome do cliente, cada produto aparece separado."}
 /* Ordem de pagamento: P = código de quando foi pago (venda direta = hora da venda; conta = hora em que fechou). Contas ainda abertas ficam no topo. */
 function pagoCod(){return"P"+Date.now().toString(36).toUpperCase()}
@@ -1884,6 +1886,15 @@ function cartaoVenda(g,info,pr){const ul=g.itens[g.itens.length-1],p0=ul.forma!=
   <ul>${g.itens.map(v=>`<li${pr&&String(v.prod).toUpperCase()===pr?' class="hl"':""}><span class="q">${v.q}</span><span class="nm">${esc(cap(v.nome))}</span><span class="vl">${brl(v.t)}</span></li>`).join("")}</ul>
   <div class="vg-det">${detalhesVenda(g)}</div>
   <div class="vg-f"><b>Total ${brl(g.t)}</b><span class="vg-mais">toque pra ver data e hora</span><button class="btn del" data-rows="${g.itens.map(v=>v.row).join(",")}">Excluir</button></div></div>`}
+/* Exportar vendas pro WhatsApp: uma mensagem por pessoa (cartão), em sequência, respeitando os filtros */
+let vzGs=[],vzSeq=0;
+function vzMsg(g){const f=g.forma?cap(g.forma):"";
+  return[`*${cap(g.cli||"Sem nome")} — ${brl(g.t)}*`,...g.itens.map(v=>`• ${v.q} ${cap(v.nome)} — ${brl(v.t)}`),[g.ev?cap(g.ev):"",String(g.data||"").slice(0,5),f].filter(Boolean).join(" · ")].join("\n")}
+function vzUpd(){const a=$("vd-zap"),r=$("vd-zaprow");if(!vzGs.length){r.hidden=true;return}r.hidden=false;$("vd-zap-reset").hidden=vzGs.length<2;
+  if(vzSeq>=vzGs.length){a.textContent="Todas enviadas ✓";a.removeAttribute("href");return}
+  const g=vzGs[vzSeq];a.href=zapUrl(vzMsg(g));a.textContent=vzGs.length>1?`Exportar vendas pro WhatsApp: ${vzSeq+1} de ${vzGs.length} (${cap(g.cli||"Sem nome")})`:`Exportar venda pro WhatsApp (${cap(g.cli||"Sem nome")})`}
+$("vd-zap").addEventListener("click",()=>{if(vzSeq>=vzGs.length)return;setTimeout(()=>{vzSeq++;vzUpd()},300)});
+$("vd-zap-reset").addEventListener("click",()=>{vzSeq=0;vzUpd()});
 for(const id of["f-ev","f-pr","f-fp"])$(id).addEventListener("change",renderVendas);$("f-q").addEventListener("input",renderVendas);
 
 /* Partes por aba */
