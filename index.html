@@ -1655,7 +1655,7 @@ function desenharTab(box,aba){const C=TB[aba],ls=tbD[aba]||[],q=sem(tbQ[aba]||""
   const cats=aba==="CONTATOS"?["Todas",...new Set(ls.map(x=>x.v[1]).filter(Boolean))]:C.filtros;
   if(aba==="INVESTIMENTOS"){const P=ls.reduce((s,x)=>s+num(x.v[2]),0),G=ls.reduce((s,x)=>s+num(x.v[3]),0);h+=`<div class="tb-kpi"><div><small>Previsto</small><b>${brl(P)}</b></div><div><small>Já gasto</small><b>${brl(G)}</b></div><div><small>Falta</small><b>${brl(Math.max(0,P-G))}</b></div></div>`}
   if(aba==="MANUTENÇÃO"){const ab=ls.filter(x=>x.v[5]!=="Feito");h+=`<div class="tb-kpi"><div><small>A fazer</small><b>${ls.filter(x=>(x.v[5]||"A fazer")==="A fazer").length}</b></div><div><small>Fazendo</small><b>${ls.filter(x=>x.v[5]==="Fazendo").length}</b></div><div><small>Urgentes abertos</small><b>${ab.filter(x=>x.v[2]==="Alta").length}</b></div></div>`}
-  h+=`<div class="tb-top"><input type="search" data-tq placeholder="Buscar" value="${esc(tbQ[aba]||"")}">${aba==="MANUTENÇÃO"?`<button class="btn" data-tzap>Mensagem</button><button class="btn" data-texp>Exportar</button>`:""}<button class="btn ok" data-tnovo>${C.novo}</button></div>${aba==="MANUTENÇÃO"?`<div class="mz" data-mz hidden></div><div class="mz" data-ex hidden></div>`:""}<div class="chips">${cats.map(c=>`<button data-tf="${esc(c)}" aria-pressed="${c===f}">${esc(c)}</button>`).join("")}</div><form class="tbf" data-tform hidden></form>`;
+  h+=`<div class="tb-top"><input type="search" data-tq placeholder="Buscar" value="${esc(tbQ[aba]||"")}">${aba==="MANUTENÇÃO"?`<button class="btn" data-tzap>Exportar</button>`:""}<button class="btn ok" data-tnovo>${C.novo}</button></div>${aba==="MANUTENÇÃO"?`<div class="mz" data-mz hidden></div><div class="mz" data-ex hidden></div>`:""}<div class="chips">${cats.map(c=>`<button data-tf="${esc(c)}" aria-pressed="${c===f}">${esc(c)}</button>`).join("")}</div><form class="tbf" data-tform hidden></form>`;
   let vs=ls.filter(x=>!q||sem(x.v.join(" ")).includes(q));
   if(aba==="CONTATOS"){if(f!=="Todas")vs=vs.filter(x=>x.v[1]===f);vs.sort((a,b)=>(a.v[1]+a.v[0]).localeCompare(b.v[1]+b.v[0],"pt"))}
   else{if(f!=="Todos")vs=vs.filter(x=>(x.v[5]||C.filtros[0])===f);if(aba==="MANUTENÇÃO")vs.sort((a,b)=>b.l-a.l);else{const pr={Alta:0,"Média":1,Baixa:2};vs.sort((a,b)=>(pr[a.v[2]]??3)-(pr[b.v[2]]??3)||(dISO(a.v[4])||"9").localeCompare(dISO(b.v[4])||"9"))}}
@@ -1669,21 +1669,21 @@ function cartao(aba,x){const v=x.v;
     <div class="row">${st==="A fazer"||st==="Refazer"?`<button class="btn" data-st="Fazendo">Começar</button>`:""}${st!=="Feito"?`<button class="btn ok" data-st="Feito">Marcar como feito</button>`:""}${st!=="Refazer"?`<button class="btn" data-st="Refazer">Precisa refazer</button>`:""}</div></div>`}
   return`<div class="tbc${v[5]==="Feito"?" feito":""}" data-tl="${x.l}"><div class="tbc-t"><b>${esc(v[0])}</b><span class="tag2">${esc(v[5]||"Ideia")}</span></div><small>${[v[1],v[4]].filter(Boolean).map(esc).join(" · ")}</small><small>Previsto <b>${v[2]?brl(num(v[2])):"—"}</b> · Gasto <b>${v[3]?brl(num(v[3])):"—"}</b></small>${v[6]?`<small>${esc(v[6])}</small>`:""}</div>`}
 /* Mensagem de WhatsApp com as manutenções em aberto: geral (por responsável) ou de uma pessoa só */
-let mzPessoa="Geral";const PRIO_E={Alta:"🔴",Média:"🟡",Baixa:"⚪"};
+let mzPessoa="Geral";const PRIO_E={Alta:"🔴",Média:"🟡",Baixa:"🟢"};
 const mzAbertos=()=>(tbD["MANUTENÇÃO"]||[]).filter(x=>x.v[0]&&(x.v[5]||"A fazer")!=="Feito");
 /* filtro de data (pelo prazo) da mensagem; itens sem prazo entram se "Incluir itens sem prazo" estiver marcado */
 let mzDe="",mzAte="",mzSP=true;const mzBr=d=>String(d).split("-").reverse().join("/").slice(0,5);
 const mzFil=()=>mzAbertos().filter(x=>{if(!mzDe&&!mzAte)return true;const i=dISO(x.v[4]);if(!i)return mzSP;return(!mzDe||i>=mzDe)&&(!mzAte||i<=mzAte)});
 const mzPer=()=>mzDe||mzAte?` · prazo ${mzDe&&mzAte?`${mzBr(mzDe)} a ${mzBr(mzAte)}`:mzDe?`a partir de ${mzBr(mzDe)}`:`até ${mzBr(mzAte)}`}`:"";
 const mzOrd=(a,b)=>({Alta:0,"Média":1,Baixa:2}[a.v[2]]??3)-({Alta:0,"Média":1,Baixa:2}[b.v[2]]??3)||(dISO(a.v[4])||"9").localeCompare(dISO(b.v[4])||"9");
-function mzLinha(x,comResp){const v=x.v,cur=String(v[7]||"").replace(/\s+/g," ").trim();
-  return`${PRIO_E[v[2]]||"•"} *${v[0]}*${v[1]?` (${v[1]})`:""}${v[4]?` · até ${v[4].slice(0,5)}`:""}${v[5]==="Fazendo"?" · _em andamento_":""}${v[5]==="Refazer"?" · _refazer_":""}${comResp&&v[3]?` · ${v[3]}`:""}${cur?`\n   ${cur.length>110?cur.slice(0,107)+"…":cur}`:""}`}
+function mzLinha(x,comResp,n){const v=x.v,cur=String(v[7]||"").replace(/\s+/g," ").trim();
+  return`${n?n+". ":""}${PRIO_E[v[2]]||"⚪"} ${v[0]}${v[1]?` (${v[1]})`:""}${v[4]?` · até ${v[4].slice(0,5)}`:""}${v[5]==="Fazendo"?" · _em andamento_":""}${v[5]==="Refazer"?" · _refazer_":""}${comResp&&v[3]?` · ${v[3]}`:""}${cur?`\n   ${cur.length>110?cur.slice(0,107)+"…":cur}`:""}`}
 function mzTexto(pessoa){const ab=mzFil().sort(mzOrd),hoje=new Date().toLocaleDateString("pt-BR");
   if(pessoa!=="Geral"){const ls=ab.filter(x=>sem(x.v[3]||"")===sem(pessoa));
-    return`*MANUTENÇÃO · ${pessoa.toUpperCase()}*\n_${hoje}${mzPer()}_\n\n${ls.length?ls.map(x=>mzLinha(x)).join("\n\n"):"Nada pendente 🙌"}`}
+    return`🛠️ *MANUTENÇÃO · ${pessoa.toUpperCase()}*\n_${hoje}${mzPer()}_\n\n${ls.length?ls.map((x,i)=>mzLinha(x,false,i+1)).join("\n"):"Nada pendente 🙌"}${ls.length?"\n\n🔴 urgente · 🟡 média · 🟢 baixa":""}`}
   const gs={};for(const x of ab){const k=x.v[3]||"Sem responsável";(gs[k]=gs[k]||[]).push(x)}
   const ks=Object.keys(gs).sort((a,b)=>(a==="Sem responsável")-(b==="Sem responsável")||a.localeCompare(b,"pt"));
-  return`*MANUTENÇÃO · PENDÊNCIAS*\n_${hoje} · ${ab.length} em aberto${mzPer()}_\n\n${ks.map(k=>`*${k.toUpperCase()}*\n${gs[k].map(x=>mzLinha(x)).join("\n")}`).join("\n\n")}\n\n🔴 urgente · 🟡 média · ⚪ baixa`}
+  let n=0;return`🛠️ *MANUTENÇÃO · PENDÊNCIAS*\n_${hoje} · ${ab.length} em aberto${mzPer()}_\n\n${ks.length?ks.map(k=>`*${k.toUpperCase()}*\n${gs[k].map(x=>mzLinha(x,false,++n)).join("\n")}`).join("\n\n"):"Nada pendente 🙌"}${ks.length?"\n\n🔴 urgente · 🟡 média · 🟢 baixa":""}`}
 /* Exportar lista de manutenção (CSV) com filtro de período pelo prazo */
 let exDe="",exAte="",exSt="Todos",exSP=true;
 function exLista(){const de=exDe,ate=exAte;return(tbD["MANUTENÇÃO"]||[]).filter(x=>x.v[0]).filter(x=>{const st=x.v[5]||"A fazer";if(exSt==="Em aberto"?st==="Feito":exSt!=="Todos"&&st!==exSt)return false;
@@ -1701,11 +1701,11 @@ async function mzDesenhar(box){const p=box.querySelector("[data-mz]");if(!p)retu
   const ps=["Geral",...new Set(ab.map(x=>x.v[3]).filter(Boolean))];if(!ps.includes(mzPessoa))mzPessoa="Geral";
   if(!tbD.CONTATOS&&mcp){aliCall("tab_ler",{aba:"CONTATOS"}).then(r=>{tbD.CONTATOS=r.linhas;mzDesenhar(box)}).catch(()=>{})}
   const tx=mzTexto(mzPessoa);let tel="";if(mzPessoa!=="Geral"){const c=(tbD.CONTATOS||[]).find(x=>sem(String(x.v[0]||"").split(" ")[0])===sem(mzPessoa.split(" ")[0]));tel=c?telZap(c.v[2]):""}
-  p.innerHTML=`<small class="status">Filtre por responsável e/ou pela data do prazo. A mensagem sai numa só.</small>
+  p.innerHTML=`<small class="status">Filtre por responsável e/ou pela data do prazo. A lista sai numa mensagem só.</small>
     <div class="tbf" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="mz-de">Prazo de</label><input id="mz-de" type="date" value="${esc(mzDe)}"></div><div><label for="mz-ate">Até</label><input id="mz-ate" type="date" value="${esc(mzAte)}"></div>
     <label style="grid-column:1/-1;display:flex;gap:8px;align-items:center"><input id="mz-sp" type="checkbox" ${mzSP?"checked":""}> Incluir itens sem prazo</label></div>
     <div class="chips">${ps.map(n=>`<button data-mzp="${esc(n)}" aria-pressed="${n===mzPessoa}">${esc(n)}${n==="Geral"?"":` (${mzFil().filter(x=>x.v[3]===n).length})`}</button>`).join("")}</div>
-    <pre class="mz-tx">${esc(tx)}</pre><div class="row"><button class="btn" data-mzc>Copiar</button><a class="btn ok" href="${zapUrl(tx,tel)}" target="_blank" rel="noopener">${tel?`Mandar pra ${esc(mzPessoa)} no WhatsApp`:"Abrir no WhatsApp"}</a></div>`}
+    <pre class="mz-tx">${esc(tx)}</pre><div class="row"><button class="btn" data-mzc>Copiar</button><button class="btn" data-mzcsv>Baixar planilha (CSV)</button><a class="btn ok" href="${zapUrl(tx,tel)}" target="_blank" rel="noopener">${tel?`Mandar pra ${esc(mzPessoa)} no WhatsApp`:"Abrir no WhatsApp"}</a></div>`}
 function formTab(box,aba,x){const C=TB[aba],f=box.querySelector("[data-tform]"),v=x?x.v:[];
   const lst={};f.innerHTML=`<h3>${x?"Editar":C.novo.replace("+ ","")}</h3>`+C.cols.map(([k,l,t,lg,op],i)=>{const val=v[i]||"",id="tf-"+k;
     if(t==="sel")return`<div><label for="${id}">${l}</label><select id="${id}" data-i="${i}">${op.map(o=>`<option${o===(val||op[aba==="MANUTENÇÃO"&&k==="pri"?1:0])?" selected":""}>${o}</option>`).join("")}</select></div>`;
@@ -1729,6 +1729,7 @@ for(const id of["man-box","con-box"]){const box=$(id);
     if(t.closest("[data-excp]")){const ls=exLista();const tx=ls.map(x=>[x.v[0],x.v[1],x.v[2],x.v[3],x.v[4],x.v[5],x.v[6],x.v[7]].map(z=>String(z||"").replace(/\s+/g," ").trim()).join("\t")).join("\n");try{await navigator.clipboard.writeText(tx);toast("Lista copiada")}catch{toast("Não consegui copiar")}return}
     if(t.closest("[data-tzap]")){const p=box.querySelector("[data-mz]");p.hidden=!p.hidden;if(!p.hidden)mzDesenhar(box);return}
     const mzp=t.closest("[data-mzp]");if(mzp){mzPessoa=mzp.dataset.mzp;mzDesenhar(box);return}
+    if(t.closest("[data-mzcsv]")){const ls=mzFil().filter(x=>mzPessoa==="Geral"||sem(x.v[3]||"")===sem(mzPessoa)).sort(mzOrd);if(!ls.length){toast("Nenhum item nesse filtro");return}const b=new Blob([exCSV(ls)],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="manutencao"+(mzPessoa==="Geral"?"":"_"+sem(mzPessoa).toLowerCase())+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(ls.length+" itens exportados");return}
     if(t.closest("[data-mzc]")){const tx=mzTexto(mzPessoa);try{await navigator.clipboard.writeText(tx);toast("Mensagem copiada")}catch{toast("Não consegui copiar")}return}
     if(t.closest("[data-tcancel]")){box.querySelector("[data-tform]").hidden=true;return}
     const del=t.closest("[data-tdel]");if(del){if(!del.classList.contains("conf")){del.classList.add("conf");del.textContent="Confirmar apagar";return}
