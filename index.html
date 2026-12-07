@@ -1671,15 +1671,19 @@ function cartao(aba,x){const v=x.v;
 /* Mensagem de WhatsApp com as manutenções em aberto: geral (por responsável) ou de uma pessoa só */
 let mzPessoa="Geral";const PRIO_E={Alta:"🔴",Média:"🟡",Baixa:"⚪"};
 const mzAbertos=()=>(tbD["MANUTENÇÃO"]||[]).filter(x=>x.v[0]&&(x.v[5]||"A fazer")!=="Feito");
+/* filtro de data (pelo prazo) da mensagem; itens sem prazo entram se "Incluir itens sem prazo" estiver marcado */
+let mzDe="",mzAte="",mzSP=true;const mzBr=d=>String(d).split("-").reverse().join("/").slice(0,5);
+const mzFil=()=>mzAbertos().filter(x=>{if(!mzDe&&!mzAte)return true;const i=dISO(x.v[4]);if(!i)return mzSP;return(!mzDe||i>=mzDe)&&(!mzAte||i<=mzAte)});
+const mzPer=()=>mzDe||mzAte?` · prazo ${mzDe&&mzAte?`${mzBr(mzDe)} a ${mzBr(mzAte)}`:mzDe?`a partir de ${mzBr(mzDe)}`:`até ${mzBr(mzAte)}`}`:"";
 const mzOrd=(a,b)=>({Alta:0,"Média":1,Baixa:2}[a.v[2]]??3)-({Alta:0,"Média":1,Baixa:2}[b.v[2]]??3)||(dISO(a.v[4])||"9").localeCompare(dISO(b.v[4])||"9");
 function mzLinha(x,comResp){const v=x.v,cur=String(v[7]||"").replace(/\s+/g," ").trim();
   return`${PRIO_E[v[2]]||"•"} *${v[0]}*${v[1]?` (${v[1]})`:""}${v[4]?` · até ${v[4].slice(0,5)}`:""}${v[5]==="Fazendo"?" · _em andamento_":""}${v[5]==="Refazer"?" · _refazer_":""}${comResp&&v[3]?` · ${v[3]}`:""}${cur?`\n   ${cur.length>110?cur.slice(0,107)+"…":cur}`:""}`}
-function mzTexto(pessoa){const ab=mzAbertos().sort(mzOrd),hoje=new Date().toLocaleDateString("pt-BR");
+function mzTexto(pessoa){const ab=mzFil().sort(mzOrd),hoje=new Date().toLocaleDateString("pt-BR");
   if(pessoa!=="Geral"){const ls=ab.filter(x=>sem(x.v[3]||"")===sem(pessoa));
-    return`*MANUTENÇÃO · ${pessoa.toUpperCase()}*\n_${hoje}_\n\n${ls.length?ls.map(x=>mzLinha(x)).join("\n\n"):"Nada pendente 🙌"}`}
+    return`*MANUTENÇÃO · ${pessoa.toUpperCase()}*\n_${hoje}${mzPer()}_\n\n${ls.length?ls.map(x=>mzLinha(x)).join("\n\n"):"Nada pendente 🙌"}`}
   const gs={};for(const x of ab){const k=x.v[3]||"Sem responsável";(gs[k]=gs[k]||[]).push(x)}
   const ks=Object.keys(gs).sort((a,b)=>(a==="Sem responsável")-(b==="Sem responsável")||a.localeCompare(b,"pt"));
-  return`*MANUTENÇÃO · PENDÊNCIAS*\n_${hoje} · ${ab.length} em aberto_\n\n${ks.map(k=>`*${k.toUpperCase()}*\n${gs[k].map(x=>mzLinha(x)).join("\n")}`).join("\n\n")}\n\n🔴 urgente · 🟡 média · ⚪ baixa`}
+  return`*MANUTENÇÃO · PENDÊNCIAS*\n_${hoje} · ${ab.length} em aberto${mzPer()}_\n\n${ks.map(k=>`*${k.toUpperCase()}*\n${gs[k].map(x=>mzLinha(x)).join("\n")}`).join("\n\n")}\n\n🔴 urgente · 🟡 média · ⚪ baixa`}
 /* Exportar lista de manutenção (CSV) com filtro de período pelo prazo */
 let exDe="",exAte="",exSt="Todos",exSP=true;
 function exLista(){const de=exDe,ate=exAte;return(tbD["MANUTENÇÃO"]||[]).filter(x=>x.v[0]).filter(x=>{const st=x.v[5]||"A fazer";if(exSt==="Em aberto"?st==="Feito":exSt!=="Todos"&&st!==exSt)return false;
@@ -1697,7 +1701,10 @@ async function mzDesenhar(box){const p=box.querySelector("[data-mz]");if(!p)retu
   const ps=["Geral",...new Set(ab.map(x=>x.v[3]).filter(Boolean))];if(!ps.includes(mzPessoa))mzPessoa="Geral";
   if(!tbD.CONTATOS&&mcp){aliCall("tab_ler",{aba:"CONTATOS"}).then(r=>{tbD.CONTATOS=r.linhas;mzDesenhar(box)}).catch(()=>{})}
   const tx=mzTexto(mzPessoa);let tel="";if(mzPessoa!=="Geral"){const c=(tbD.CONTATOS||[]).find(x=>sem(String(x.v[0]||"").split(" ")[0])===sem(mzPessoa.split(" ")[0]));tel=c?telZap(c.v[2]):""}
-  p.innerHTML=`<div class="chips">${ps.map(n=>`<button data-mzp="${esc(n)}" aria-pressed="${n===mzPessoa}">${esc(n)}${n==="Geral"?"":` (${ab.filter(x=>x.v[3]===n).length})`}</button>`).join("")}</div>
+  p.innerHTML=`<small class="status">Filtre por responsável e/ou pela data do prazo. A mensagem sai numa só.</small>
+    <div class="tbf" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="mz-de">Prazo de</label><input id="mz-de" type="date" value="${esc(mzDe)}"></div><div><label for="mz-ate">Até</label><input id="mz-ate" type="date" value="${esc(mzAte)}"></div>
+    <label style="grid-column:1/-1;display:flex;gap:8px;align-items:center"><input id="mz-sp" type="checkbox" ${mzSP?"checked":""}> Incluir itens sem prazo</label></div>
+    <div class="chips">${ps.map(n=>`<button data-mzp="${esc(n)}" aria-pressed="${n===mzPessoa}">${esc(n)}${n==="Geral"?"":` (${mzFil().filter(x=>x.v[3]===n).length})`}</button>`).join("")}</div>
     <pre class="mz-tx">${esc(tx)}</pre><div class="row"><button class="btn" data-mzc>Copiar</button><a class="btn ok" href="${zapUrl(tx,tel)}" target="_blank" rel="noopener">${tel?`Mandar pra ${esc(mzPessoa)} no WhatsApp`:"Abrir no WhatsApp"}</a></div>`}
 function formTab(box,aba,x){const C=TB[aba],f=box.querySelector("[data-tform]"),v=x?x.v:[];
   const lst={};f.innerHTML=`<h3>${x?"Editar":C.novo.replace("+ ","")}</h3>`+C.cols.map(([k,l,t,lg,op],i)=>{const val=v[i]||"",id="tf-"+k;
@@ -1711,7 +1718,7 @@ function formTab(box,aba,x){const C=TB[aba],f=box.querySelector("[data-tform]"),
 async function salvarLinha(box,aba,linha,valores,msg){try{await aliCall("tab_salvar",{aba,linha,valores});toast(msg||"Salvo ✓");abrirTab(box,aba)}catch(e){toast(erroTxt(e))}}
 for(const id of["man-box","con-box"]){const box=$(id);
   box.addEventListener("input",e=>{const t=e.target;if(t.dataset.tq!==undefined){const aba=box.dataset.aba;tbQ[aba]=t.value;const p=t.selectionStart;desenharTab(box,aba);const n=box.querySelector("[data-tq]");n.focus();n.setSelectionRange(p,p)}});
-  box.addEventListener("change",e=>{const t=e.target;if(t.id==="ex-de")exDe=t.value;else if(t.id==="ex-ate")exAte=t.value;else if(t.id==="ex-st")exSt=t.value;else if(t.id==="ex-sp")exSP=t.checked;else return;exCont(box)});
+  box.addEventListener("change",e=>{const t=e.target;if(t.id==="mz-de"||t.id==="mz-ate"||t.id==="mz-sp"){if(t.id==="mz-de")mzDe=t.value;else if(t.id==="mz-ate")mzAte=t.value;else mzSP=t.checked;mzDesenhar(box);return}if(t.id==="ex-de")exDe=t.value;else if(t.id==="ex-ate")exAte=t.value;else if(t.id==="ex-st")exSt=t.value;else if(t.id==="ex-sp")exSP=t.checked;else return;exCont(box)});
   box.addEventListener("submit",e=>{e.preventDefault();const f=e.target,aba=box.dataset.aba,C=TB[aba];const vals=C.cols.map((c,i)=>{const el=f.querySelector(`[data-i="${i}"]`);if(!el)return"";return el.dataset.data?dBR(el.value):el.value.trim()});
     if(!vals[0]){toast("Preencha o primeiro campo");return}f.querySelector("[type=submit]").disabled=true;salvarLinha(box,aba,f.dataset.l,vals)});
   box.addEventListener("click",async e=>{const aba=box.dataset.aba,t=e.target;
