@@ -1673,17 +1673,21 @@ let mzPessoa="Geral";const PRIO_E={Alta:"🔴",Média:"🟡",Baixa:"🟢"};
 const mzAbertos=()=>(tbD["MANUTENÇÃO"]||[]).filter(x=>x.v[0]&&(x.v[5]||"A fazer")!=="Feito");
 /* filtro de data (pelo prazo) da mensagem; itens sem prazo entram se "Incluir itens sem prazo" estiver marcado */
 let mzDe="",mzAte="",mzSP=true;const mzBr=d=>String(d).split("-").reverse().join("/").slice(0,5);
-const mzFil=()=>mzAbertos().filter(x=>{if(!mzDe&&!mzAte)return true;const i=dISO(x.v[4]);if(!i)return mzSP;return(!mzDe||i>=mzDe)&&(!mzAte||i<=mzAte)});
+const mzDt=a=>a.filter(x=>{if(!mzDe&&!mzAte)return true;const i=dISO(x.v[4]);if(!i)return mzSP;return(!mzDe||i>=mzDe)&&(!mzAte||i<=mzAte)});
+const mzFil=()=>mzDt(mzAbertos());
+const mzFeitos=()=>mzDt((tbD["MANUTENÇÃO"]||[]).filter(x=>x.v[0]&&x.v[5]==="Feito"));
 const mzPer=()=>mzDe||mzAte?` · prazo ${mzDe&&mzAte?`${mzBr(mzDe)} a ${mzBr(mzAte)}`:mzDe?`a partir de ${mzBr(mzDe)}`:`até ${mzBr(mzAte)}`}`:"";
 const mzOrd=(a,b)=>({Alta:0,"Média":1,Baixa:2}[a.v[2]]??3)-({Alta:0,"Média":1,Baixa:2}[b.v[2]]??3)||(dISO(a.v[4])||"9").localeCompare(dISO(b.v[4])||"9");
 function mzLinha(x,comResp,n){const v=x.v,cur=String(v[7]||"").replace(/\s+/g," ").trim();
   return`${n?n+". ":""}${PRIO_E[v[2]]||"⚪"} ${v[0]}${v[1]?` (${v[1]})`:""}${v[4]?` · até ${v[4].slice(0,5)}`:""}${v[5]==="Fazendo"?" · _em andamento_":""}${v[5]==="Refazer"?" · _refazer_":""}${comResp&&v[3]?` · ${v[3]}`:""}${cur?`\n   ${cur.length>110?cur.slice(0,107)+"…":cur}`:""}`}
 function mzTexto(pessoa){const ab=mzFil().sort(mzOrd),hoje=new Date().toLocaleDateString("pt-BR");
+  const fe=mzFeitos().filter(x=>pessoa==="Geral"||sem(x.v[3]||"")===sem(pessoa)).sort(mzOrd),
+    feTx=fe.length?`\n\n✅ *JÁ FEITOS*\n${fe.map(x=>`✅ ${x.v[0]}${x.v[1]?` (${x.v[1]})`:""}${pessoa==="Geral"&&x.v[3]?` · ${x.v[3]}`:""}`).join("\n")}`:"";
   if(pessoa!=="Geral"){const ls=ab.filter(x=>sem(x.v[3]||"")===sem(pessoa));
-    return`🛠️ *MANUTENÇÃO · ${pessoa.toUpperCase()}*\n_${hoje}${mzPer()}_\n\n${ls.length?ls.map((x,i)=>mzLinha(x,false,i+1)).join("\n"):"Nada pendente 🙌"}${ls.length?"\n\n🔴 urgente · 🟡 média · 🟢 baixa":""}`}
+    return`🛠️ *MANUTENÇÃO · ${pessoa.toUpperCase()}*\n_${hoje}${mzPer()}_\n\n${ls.length?ls.map((x,i)=>mzLinha(x,false,i+1)).join("\n"):"Nada pendente 🙌"}${ls.length?"\n\n🔴 urgente · 🟡 média · 🟢 baixa":""}${feTx}`}
   const gs={};for(const x of ab){const k=x.v[3]||"Sem responsável";(gs[k]=gs[k]||[]).push(x)}
   const ks=Object.keys(gs).sort((a,b)=>(a==="Sem responsável")-(b==="Sem responsável")||a.localeCompare(b,"pt"));
-  let n=0;return`🛠️ *MANUTENÇÃO · PENDÊNCIAS*\n_${hoje} · ${ab.length} em aberto${mzPer()}_\n\n${ks.length?ks.map(k=>`*${k.toUpperCase()}*\n${gs[k].map(x=>mzLinha(x,false,++n)).join("\n")}`).join("\n\n"):"Nada pendente 🙌"}${ks.length?"\n\n🔴 urgente · 🟡 média · 🟢 baixa":""}`}
+  let n=0;return`🛠️ *MANUTENÇÃO · PENDÊNCIAS*\n_${hoje} · ${ab.length} em aberto${mzPer()}_\n\n${ks.length?ks.map(k=>`*${k.toUpperCase()}*\n${gs[k].map(x=>mzLinha(x,false,++n)).join("\n")}`).join("\n\n"):"Nada pendente 🙌"}${ks.length?"\n\n🔴 urgente · 🟡 média · 🟢 baixa":""}${feTx}`}
 /* Exportar lista de manutenção (CSV) com filtro de período pelo prazo */
 let exDe="",exAte="",exSt="Todos",exSP=true;
 function exLista(){const de=exDe,ate=exAte;return(tbD["MANUTENÇÃO"]||[]).filter(x=>x.v[0]).filter(x=>{const st=x.v[5]||"A fazer";if(exSt==="Em aberto"?st==="Feito":exSt!=="Todos"&&st!==exSt)return false;
