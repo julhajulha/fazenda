@@ -1553,7 +1553,9 @@ function contaOrc(){const o=orc,D=+o.diarias||0,dv=+o.diaria||0,rv=+o.refv||50,L
     casasP+=a+cr;
     const lp=+(o.limp??170)||0;if(lp){L.push([`Limpeza ${l}`,lp]);tot+=lp}
     if(c.ref){const r=(a+cr*.5)*3*rv*D;L.push([`Refeições ${l}: ${a} adulto${pl(a)}${cr?` + ${cr} criança${pl(cr)} (metade)`:""} × 3 refeições × ${brl(rv)} × ${D} diária${pl(D)}`,r]);tot+=r}}
-  const adT=ad+BL.reduce((x,b)=>x+b.ad,0),pag=adT+c7+BL.reduce((x,b)=>x+b.c7,0);let grat=0;if(o.grat&&adT>=10){grat=Math.floor(adT/10);const v=grat*dv*D;L.push([`${grat} gratuidade${grat>1?"s":""} (1 a cada 10 pagantes)`,-v]);tot-=v}
+  const pag=ad+c7+BL.reduce((x,b)=>x+b.ad+b.c7,0);let grat=0;
+  /* gratuidade por bloco: 1 a cada 10 adultos, valendo as diárias do próprio bloco */
+  if(o.grat)for(const[nm,a,Dd]of[[nb?"bloco 1":"",ad,D],...BL.map(b=>[b.nome,b.ad,b.D])]){const g=Math.floor(a/10);if(g>0){const v=g*dv*Dd;grat+=g;L.push([`${g} gratuidade${g>1?"s":""} (1 a cada 10 pagantes${nm?` · ${nm}`:""})${nm?` × ${Dd} diária${Dd===1?"":"s"}`:""}`,-v]);tot-=v}}
   const dv2=Math.max(0,+o.dval||0);if(dv2&&tot>0){const v=Math.min(tot,o.dtipo==="R$"?dv2:tot*dv2/100);L.push([`Desconto${o.dtipo==="R$"?"":` de ${dv2}%`}${o.dmot?` (${o.dmot})`:""}`,-v]);tot-=v}
   const pes=ad+c7+c6+casasP+BL.reduce((x,b)=>x+b.ad+b.c7+b.c6,0);return{L,tot,pes,pag,grat,sinal:tot*(+o.sinal||0)/100,D}}
 function textoOrc(r){const o=orc,per=o.ini&&o.fim?`De ${dBR(o.ini)} a ${dBR(o.fim)}`:"",df=difOrc(r),pg=pagosDe(o.ev);
