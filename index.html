@@ -1581,6 +1581,7 @@ function orcGrupos(L){const casas=CASAS.map(c=>c[1]),gKey=l=>/^(Pavilh|Quarto so
 
 /* Print do resumo do orçamento: desenha num canvas e compartilha como imagem */
 async function orcPrint(r){
+  const txt=textoOrc(r);
   const W=1080,P=64,fs=34,lh=46,sans="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",serif="Georgia,'Times New Roman',serif";
   const c=document.createElement("canvas"),x=c.getContext("2d");
   const wrap=(t,w,f)=>{x.font=f;const ws=String(t).split(" "),o=[];let l="";for(const p of ws){const n=l?l+" "+p:p;if(x.measureText(n).width>w&&l){o.push(l);l=p}else l=n}if(l)o.push(l);return o};
@@ -1607,8 +1608,8 @@ async function orcPrint(r){
   y+=70;x.fillText("Sinal de "+orc.sinal+"%",P,y);x.textAlign="right";x.fillStyle="#111";x.font="700 36px "+sans;x.fillText(brl(r.sinal),W-P,y);
   const blob=await new Promise(res=>c.toBlob(res,"image/png"));if(!blob){toast("Não consegui gerar o print");return}
   const nome="orcamento"+(orc.grupo?"-"+String(orc.grupo).toLowerCase().replace(/[^a-z0-9]+/g,"-"):"")+".png",f=new File([blob],nome,{type:"image/png"});
-  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}
-  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Print salvo — mande pelo WhatsApp")}
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.clipboard.writeText(txt)}catch{}await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);try{await navigator.clipboard.writeText(txt)}catch{}toast("Print salvo e texto copiado — cole na legenda")}
 function calcOrc(){const r=contaOrc(),box=$("orc-r");try{localStorage.setItem("orc",JSON.stringify(orc))}catch{}
   const txt=textoOrc(r);
   box.innerHTML=`<h3>Resumo</h3>${r.L.length?orcGrupos(r.L):`<p class="osub">Preencha as pessoas para ver o valor.</p>`}
