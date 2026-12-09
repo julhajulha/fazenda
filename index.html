@@ -1682,7 +1682,7 @@ $("orc-salvos").addEventListener("click",async e=>{const t=e.target;const f=t.cl
     const cv=k=>{const c=o["c_"+k];return c&&c.on&&c.v!=null?+c.v:null};
     try{const r=(await mcp.callTool(SRV,"grupo_criar",{nome:nm,ini:o.ini,fim:o.fim,diaria:+o.diaria||0,casaV:cv("loft")??cv("studio")??cv("chalezao"),chzV:cv("chalezinho"),reservas:res},{cache:false})).payload;
       o.pl=r;o.ev=nm;if(o.st!=="Fechado")o.st="Fechado";if(!o.fech){const rr=contaDe(o);o.fech={tot:rr.tot,L:rr.L,em:new Date().toLocaleDateString("pt-BR")}}
-      if(orc.id===o.id){orc.pl=r;orc.ev=nm;orc.st=o.st;orc.fech=o.fech}osGuarda();desenharSalvos();osSync(x);evAnos=null;bgEv=null;toast(`Planilha ${r.nome} criada ✓`)}
+      if(orc.id===o.id){orc.pl=r;orc.ev=nm;orc.st=o.st;orc.fech=o.fech}osGuarda();desenharSalvos();osSync(x);evAnos=null;bgEv=null;toast(`Planilha ${r.nome} criada ✓`);if(confirm(`Planilha ${r.nome} criada.\n\nOK = ir para a planilha\nCancelar = ficar nos orçamentos`)){evIr={nivel:"ev",ano:{id:r.anoId,nome:r.ano},pl:{id:r.id,nome:r.nome,url:r.url}};ir("eventos")}}
     catch(err){t.disabled=false;t.classList.remove("conf");t.textContent="Criar planilha de grupo";toast(/Operação desconhecida/.test(err.message||"")?"Falta atualizar o código no Apps Script pra criar planilha.":erroTxt(err))}return}
   if(a==="del"){if(!t.classList.contains("conf")){t.classList.add("conf");t.textContent="Confirmar apagar";return}
     osL.splice(i,1);osGuarda();if(orc.id===x.o.id){orc.id="";abrirOrc()}desenharSalvos();toast("Apagado");if(x.l&&mcp){try{await aliCall("tab_apagar",{aba:OABA,linha:+x.l});osPuxa()}catch{}}}});
