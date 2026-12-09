@@ -1578,6 +1578,37 @@ function orcGrupos(L){const casas=CASAS.map(c=>c[1]),gKey=l=>/^(Pavilh|Quarto so
   const gs=[];for(const[l,v]of L){const k=gKey(l);let g=gs.find(x=>x.k===k&&k);if(!g||!k){g={k,ls:[],t:0};gs.push(g)}g.ls.push([l,v]);g.t+=v}
   const nAc=gs.filter(g=>g.k).length,linha=([l,v,nt])=>`<div class="ol${v<0?" neg":""}"><span>${esc(l)}${nt?`<small style="display:block;color:#5f6661">${esc(nt)}</small>`:""}</span><b>${v<0?"− ":""}${brl(Math.abs(v))}</b></div>`;
   return gs.map(g=>g.ls.map(linha).join("")+(g.k&&(g.ls.length>1||nAc>1)?`<div class="ol osub-t"><span>Total ${esc(g.k)}</span><b>${brl(g.t)}</b></div>`:"")).join("")}
+
+/* Print do resumo do orçamento: desenha num canvas e compartilha como imagem */
+async function orcPrint(r){
+  const W=1080,P=64,fs=34,lh=46,sans="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",serif="Georgia,'Times New Roman',serif";
+  const c=document.createElement("canvas"),x=c.getContext("2d");
+  const wrap=(t,w,f)=>{x.font=f;const ws=String(t).split(" "),o=[];let l="";for(const p of ws){const n=l?l+" "+p:p;if(x.measureText(n).width>w&&l){o.push(l);l=p}else l=n}if(l)o.push(l);return o};
+  const casas=CASAS.map(z=>z[1]),gKey=l=>/^(Pavilh|Quarto sozinho|Refeições do pavilh)/i.test(l)?"Pavilhão":casas.find(z=>new RegExp("^("+z+":|(Taxa de l|L)impeza "+z+"$|Refeições "+z+":)").test(l))||"";
+  const gs=[];for(const[l,v]of r.L){const k=gKey(l);let g=gs.find(z=>z.k===k&&k);if(!g||!k){g={k,ls:[],t:0};gs.push(g)}g.ls.push([l,v]);g.t+=v}
+  const nAc=gs.filter(g=>g.k).length,rows=[];
+  for(const g of gs){for(const[l,v]of g.ls)rows.push({t:l,v,neg:v<0});if(g.k&&(g.ls.length>1||nAc>1))rows.push({t:"Total "+g.k,v:g.t,b:true})}
+  const vw=300,tw=W-2*P-vw-20;
+  const lay=rows.map(z=>({...z,ls:wrap(z.t,tw,(z.b?"700 ":"400 ")+fs+"px "+sans),vs:(z.neg?"− ":"")+brl(Math.abs(z.v))}));
+  let h=P+40+30;for(const z of lay)h+=z.ls.length*lh+26;
+  h+=40+110+50+lh+40+P;
+  c.width=W;c.height=h;
+  x.fillStyle="#e8dcc4";x.fillRect(0,0,W,h);
+  x.fillStyle="#fff";x.beginPath();x.roundRect(24,24,W-48,h-48,40);x.fill();
+  let y=P+24;x.fillStyle="#7a5a10";x.font="700 30px "+sans;x.textBaseline="alphabetic";x.fillText("RESUMO",P,y);y+=30;
+  for(const z of lay){
+    x.strokeStyle="#ececec";x.lineWidth=2;
+    let yy=y+lh;
+    z.ls.forEach((t,i)=>{x.fillStyle=z.b?"#1f3a2e":"#5f6661";x.font=(z.b?"700 ":"400 ")+fs+"px "+sans;x.textAlign="left";x.fillText(t,P,yy+i*lh)});
+    x.textAlign="right";x.fillStyle=z.neg?"#b3261e":z.b?"#1f3a2e":"#111";x.font="700 "+fs+"px "+sans;x.fillText(z.vs,W-P,yy);
+    y=yy+(z.ls.length-1)*lh+18;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();y+=8}
+  x.textAlign="left";y+=100;x.fillStyle="#111";x.font="700 100px "+serif;x.fillText(brl(r.tot),P,y);
+  y+=56;x.fillStyle="#5f6661";x.font="400 34px "+sans;x.fillText(r.pes+" pessoa"+(r.pes===1?"":"s"),P,y);
+  y+=70;x.fillText("Sinal de "+orc.sinal+"%",P,y);x.textAlign="right";x.fillStyle="#111";x.font="700 36px "+sans;x.fillText(brl(r.sinal),W-P,y);
+  const blob=await new Promise(res=>c.toBlob(res,"image/png"));if(!blob){toast("Não consegui gerar o print");return}
+  const nome="orcamento"+(orc.grupo?"-"+String(orc.grupo).toLowerCase().replace(/[^a-z0-9]+/g,"-"):"")+".png",f=new File([blob],nome,{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Print salvo — mande pelo WhatsApp")}
 function calcOrc(){const r=contaOrc(),box=$("orc-r");try{localStorage.setItem("orc",JSON.stringify(orc))}catch{}
   const txt=textoOrc(r);
   box.innerHTML=`<h3>Resumo</h3>${r.L.length?orcGrupos(r.L):`<p class="osub">Preencha as pessoas para ver o valor.</p>`}
@@ -1587,9 +1618,10 @@ function calcOrc(){const r=contaOrc(),box=$("orc-r");try{localStorage.setItem("o
   ${orc.ev?(()=>{const pg=pagosDe(orc.ev);if(!pg)return`<h3 style="margin-top:18px">Pagamentos</h3><p class="osub">${esCache&&!esCache.ls?"Não consegui ler as entradas do Consolidado.":"Buscando as entradas…"}</p>`;
     return`<h3 style="margin-top:18px">Pagamentos · ${esc(orc.ev)}</h3>${pg.ls.length?pg.ls.map(x=>`<div class="ol"><span>${esc(x.data)} · ${esc(x.desc)}</span><b>${brl(x.v)}</b></div>`).join(""):`<p class="osub">Nenhuma entrada com esse evento ainda.</p>`}<div class="ol"><span><b>Já pago</b></span><b>${brl(pg.tot)}</b></div><div class="ol${r.tot-pg.tot>0.005?" neg":""}"><span><b>Falta pagar</b></span><b>${brl(Math.max(0,r.tot-pg.tot))}</b></div>${pg.tot-r.tot>0.005?`<p class="oaviso">Pagaram ${brl(pg.tot-r.tot)} a mais que o total.</p>`:""}<button type="button" class="ghost" id="o-pagr">Atualizar pagamentos</button>`})():""}
   ${r.pag&&r.pag<10?`<p class="oaviso">O mínimo pra fechar o evento é de 10 pagantes. Aqui tem ${r.pag}.</p>`:""}
-  <div class="row"><a class="btn pri" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" href="${zapUrl(txt)}">Mandar no WhatsApp</a><button class="btn" id="o-copiar">Copiar texto</button></div>`;
+  <div class="row"><a class="btn pri" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" href="${zapUrl(txt)}">Mandar no WhatsApp</a><button class="btn" id="o-copiar">Copiar texto</button><button class="btn" id="o-img">Enviar print</button></div>`;
   const pr=$("o-pagr");if(pr)pr.onclick=()=>{pr.textContent="Atualizando…";pagPuxa(true).then(calcOrc)};
   if(orc.ev&&!esCache)pagPuxa().then(calcOrc);
+  $("o-img").onclick=()=>orcPrint(r);
   $("o-copiar").onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast("Orçamento copiado")}catch{toast("Não consegui copiar")}}}
 $("orc-f").addEventListener("input",e=>{const t=e.target;
   if(t.dataset.o){const k=t.dataset.o;orc[k]=t.type==="checkbox"?t.checked:t.value;
