@@ -1560,7 +1560,7 @@ function contaOrc(){const o=orc,D=+o.diarias||0,dv=+o.diaria||0,rv=+o.refv||50,L
   const pes=ad+c7+c6+casasP+BL.reduce((x,b)=>x+b.ad+b.c7+b.c6,0);return{L,tot,pes,pag,grat,sinal:tot*(+o.sinal||0)/100,D}}
 function textoOrc(r){const o=orc,per=o.ini&&o.fim?`De ${dBR(o.ini)} a ${dBR(o.fim)}`:"",df=difOrc(r),pg=pagosDe(o.ev);
   return[`*Orçamento · Fazenda da Serra*`,o.grupo?`Grupo: ${o.grupo}`:"",per?`${per} (${r.D} diária${r.D===1?"":"s"})`:`${r.D} diária${r.D===1?"":"s"}`,"",...r.L.map(([l,v,nt])=>`• ${l}: ${v<0?"− ":""}${brl(Math.abs(v))}${nt?` (${nt})`:""}`),"",`*Total: ${brl(r.tot)}*`,
-   r.pes?`Média por pessoa: ${brl(r.tot/r.pes)}`:"",`Sinal de ${o.sinal}% para garantir a data: ${brl(r.sinal)}`,o.ref?"A diária do pavilhão inclui hospedagem, roupa de cama, 3 refeições e toda a estrutura da fazenda.":"",df?"":"Mínimo de 10 pagantes para fechar o evento.",
+   `Sinal de ${o.sinal}% para garantir a data: ${brl(r.sinal)}`,o.ref?"A diária do pavilhão inclui hospedagem, roupa de cama, 3 refeições e toda a estrutura da fazenda.":"",df?"":"Mínimo de 10 pagantes para fechar o evento.",
    ...(df&&df.ad.length?["","*O que mudou depois de fechado*",`Valor fechado${df.em?` em ${df.em}`:""}: ${brl(df.ant)}`,...df.ad.map(([l,v])=>`${v<0?"−":"+"} ${l}: ${brl(Math.abs(v))}`),`*Total atualizado: ${brl(df.tot)}*`]:[]),
    ...(pg?["",`Já recebido: ${brl(pg.tot)}`,`*Falta pagar: ${brl(Math.max(0,r.tot-pg.tot))}*`]:[])].filter((x,i,a)=>x!==""||(a[i-1]!=="")).join("\n").trim()}
 function contaDe(o){const s0=orc;orc=o;try{return contaOrc()}finally{orc=s0}}
@@ -1581,7 +1581,7 @@ function orcGrupos(L){const casas=CASAS.map(c=>c[1]),gKey=l=>/^(Pavilh|Quarto so
 function calcOrc(){const r=contaOrc(),box=$("orc-r");try{localStorage.setItem("orc",JSON.stringify(orc))}catch{}
   const txt=textoOrc(r);
   box.innerHTML=`<h3>Resumo</h3>${r.L.length?orcGrupos(r.L):`<p class="osub">Preencha as pessoas para ver o valor.</p>`}
-  <div class="otot">${brl(r.tot)}</div><div class="osub">${r.pes} pessoa${r.pes===1?"":"s"}${r.pes?` · média ${brl(r.tot/r.pes)} por pessoa`:""}</div>
+  <div class="otot">${brl(r.tot)}</div><div class="osub">${r.pes} pessoa${r.pes===1?"":"s"}</div>
   <div class="ol" style="margin-top:8px"><span>Sinal de ${esc(orc.sinal)}%</span><b>${brl(r.sinal)}</b></div>
   ${(()=>{const df=difOrc(r);if(!df)return"";return`<h3 style="margin-top:18px">Depois de fechado</h3><div class="ol"><span>Era (fechado${df.em?` em ${esc(df.em)}`:""})</span><b>${brl(df.ant)}</b></div>${df.ad.length?df.ad.map(([l,v])=>`<div class="ol${v<0?" neg":""}"><span>${v<0?"−":"+"} ${esc(l)}</span><b>${v<0?"− ":"+ "}${brl(Math.abs(v))}</b></div>`).join(""):`<p class="osub">Nada adicionado ainda.</p>`}<div class="ol"><span><b>Total atualizado</b></span><b>${brl(df.tot)}</b></div>`})()}
   ${orc.ev?(()=>{const pg=pagosDe(orc.ev);if(!pg)return`<h3 style="margin-top:18px">Pagamentos</h3><p class="osub">${esCache&&!esCache.ls?"Não consegui ler as entradas do Consolidado.":"Buscando as entradas…"}</p>`;
