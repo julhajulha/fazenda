@@ -1547,7 +1547,7 @@ function contaOrc(){const o=orc,D=+o.diarias||0,dv=+o.diaria||0,rv=+o.refv||50,L
   let casasP=0;for(const[k,l,v0]of CASAS){const c=o["c_"+k];if(!c||!c.on)continue;const a=+c.ad||0,cr=+c.cr||0,v=+(c.v??v0)||0;
     const extraA=Math.max(0,a-2),sobra=Math.max(0,2-a),extraC=Math.max(0,cr-sobra);let d=v+extraA*v*.5+extraC*v*.25;
     const pl=n=>n===1?"":"s",base=v*D;
-    L.push([`${l}: diária base ${brl(v)} (até 2 pessoas) × ${D} diária${pl(D)}`,base,`${a} adulto${pl(a)}${cr?` + ${cr} criança${pl(cr)}`:""}`]);tot+=base;
+    L.push([`${l}: diária base ${brl(v)} (até 2 pessoas) × ${D} diária${pl(D)}`,base]);tot+=base;
     if(extraA){const x=extraA*v*.5*D;L.push([`${l}: adicional de ${brl(v*.5)} por adulto extra (50% da diária base) × ${extraA} adulto${pl(extraA)} × ${D} diária${pl(D)}`,x]);tot+=x}
     if(extraC){const x=extraC*v*.25*D;L.push([`${l}: adicional de ${brl(v*.25)} por criança de 7 a 12 (25% da diária base) × ${extraC} criança${pl(extraC)} × ${D} diária${pl(D)}`,x]);tot+=x}
     casasP+=a+cr;
