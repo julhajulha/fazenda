@@ -1521,8 +1521,10 @@ const dBR=s=>s?s.split("-").reverse().join("/"):"";
 function abrirOrc(){if(orc.id&&(orc.st==="Fechado"||orc.ev)&&!opcoesES&&typeof mcp!=="undefined"&&mcp){mcp.callTool(SRV,"fin_opcoes",{},{cache:false}).then(r=>{opcoesES=r.payload;abrirOrc()}).catch(()=>{})}const f=$("orc-f"),o=orc,n=(k,l,ex="")=>`<div><label for="o-${k}">${l}</label><input id="o-${k}" data-o="${k}" type="number" min="0" step="any" inputmode="decimal" value="${esc(o[k])}"${ex}></div>`;
   f.innerHTML=`<h3>Grupo</h3><div class="orc-g"><div style="grid-column:1/-1"><label for="o-grupo">Nome do grupo</label><input id="o-grupo" data-o="grupo" value="${esc(o.grupo)}" placeholder="ex.: Retiro de yoga da Ana"></div>
   <div><label for="o-ini">Chegada</label><input id="o-ini" data-o="ini" type="date" value="${esc(o.ini)}"></div><div><label for="o-fim">Saída</label><input id="o-fim" data-o="fim" type="date" value="${esc(o.fim)}"${o.ini?` min="${esc(o.ini)}"`:""}></div>${n("diarias","Diárias")}</div>
-  <h3>Pavilhão</h3><div class="orc-g">${n("diaria","Diária por pessoa (R$)")}${n("ad","Adultos (13+)")}${n("c712","Crianças 7 a 12 (50%)")}${n("c06","Crianças até 6 (grátis)")}${n("soz","Sozinhos no quarto (+50%)")}</div>
+  <h3>Pavilhão</h3>${(o.blocos||[]).length?`<p class="osub" style="margin:0 0 6px"><b>Bloco 1</b> · usa as diárias do evento (${esc(o.diarias)})</p>`:""}<div class="orc-g">${n("diaria","Diária por pessoa (R$)")}${n("ad","Adultos (13+)")}${n("c712","Crianças 7 a 12 (50%)")}${n("c06","Crianças até 6 (grátis)")}${n("soz","Sozinhos no quarto (+50%)")}</div>
   <div class="rapido">${[[360,"R$ 360"],[400,"R$ 400 (yoga 2027)"],[560,"R$ 560 (Ano Novo)"],[480,"R$ 2.400 (Carnaval · 5 diárias)"]].map(([v,l])=>`<button type="button" data-dv="${v}" aria-pressed="${+o.diaria===v}">${l}</button>`).join("")}</div>
+  ${(o.blocos||[]).map((b,i)=>`<div class="casa on" data-blc="${i}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Bloco ${i+2}</b><button type="button" class="ghost" data-bldel="${i}" style="margin:0">Remover</button></div><div class="orc-g"><div style="grid-column:1/-1"><label>Nome do bloco (opcional)</label><input data-bl="${i}" data-f="n" value="${esc(b.n||"")}" placeholder="ex.: quem fica só 5 dias"></div>${[["d","Diárias"],["ad","Adultos (13+)"],["c712","Crianças 7 a 12 (50%)"],["c06","Crianças até 6 (grátis)"],["soz","Sozinhos no quarto (+50%)"]].map(([f,l])=>`<div><label>${l}</label><input type="number" min="0" step="any" inputmode="decimal" data-bl="${i}" data-f="${f}" value="${esc(b[f]??"")}"></div>`).join("")}</div></div>`).join("")}
+  <button type="button" class="ghost" data-bladd="1">+ Adicionar novo bloco de pessoas (outras diárias)</button>
   <label class="ck"><input type="checkbox" data-o="ref"${o.ref?" checked":""}> A diária já inclui as 3 refeições</label>
   ${o.ref?"":`<div class="orc-g" style="margin-top:6px">${n("refv","Valor por refeição (R$)")}</div>`}
   <label class="ck"><input type="checkbox" data-o="grat"${o.grat?" checked":""}> 1 gratuidade a cada 10 pagantes</label>
@@ -1535,17 +1537,21 @@ function abrirOrc(){if(orc.id&&(orc.st==="Fechado"||orc.ev)&&!opcoesES&&typeof m
   calcOrc()}
 function contaOrc(){const o=orc,D=+o.diarias||0,dv=+o.diaria||0,rv=+o.refv||50,L=[];let tot=0;
   const ad=+o.ad||0,c7=+o.c712||0,c6=+o.c06||0,soz=Math.min(+o.soz||0,ad);
-  const pav=(ad+c7*.5)*dv*D;if(ad||c7){L.push([`Pavilhão: ${ad} adulto${ad===1?"":"s"}${c7?` + ${c7} criança${c7>1?"s":""} (50%)`:""} × ${D} diária${D===1?"":"s"}`,pav]);tot+=pav}
+  const BL=(o.blocos||[]).map((b,i)=>({i,nome:String(b.n||"").trim()||"bloco "+(i+2),D:+b.d||0,ad:+b.ad||0,c7:+b.c712||0,c6:+b.c06||0,soz:Math.min(+b.soz||0,+b.ad||0)})),nb=BL.length;
+  const pav=(ad+c7*.5)*dv*D;if(ad||c7){L.push([`Pavilhão${nb?" · bloco 1":""}: ${ad} adulto${ad===1?"":"s"}${c7?` + ${c7} criança${c7>1?"s":""} (50%)`:""} × ${D} diária${D===1?"":"s"}`,pav]);tot+=pav}
   if(soz){const v=soz*dv*.5*D;L.push([`Quarto sozinho: ${soz} pessoa${soz>1?"s":""} (+50%)`,v]);tot+=v}
   if(!o.ref&&(ad||c7)){const v=(ad+c7*.5)*3*rv*D;L.push([`Refeições do pavilhão (3 por diária)`,v]);tot+=v}
+  for(const b of BL){if(b.ad||b.c7){const v=(b.ad+b.c7*.5)*dv*b.D;L.push([`Pavilhão · ${b.nome}: ${b.ad} adulto${b.ad===1?"":"s"}${b.c7?` + ${b.c7} criança${b.c7>1?"s":""} (50%)`:""} × ${b.D} diária${b.D===1?"":"s"}`,v]);tot+=v}
+    if(b.soz){const v=b.soz*dv*.5*b.D;L.push([`Quarto sozinho · ${b.nome}: ${b.soz} pessoa${b.soz>1?"s":""} (+50%)`,v]);tot+=v}
+    if(!o.ref&&(b.ad||b.c7)){const v=(b.ad+b.c7*.5)*3*rv*b.D;L.push([`Refeições do pavilhão · ${b.nome} (3 por diária)`,v]);tot+=v}}
   let casasP=0;for(const[k,l,v0]of CASAS){const c=o["c_"+k];if(!c||!c.on)continue;const a=+c.ad||0,cr=+c.cr||0,v=+(c.v??v0)||0;
     const extraA=Math.max(0,a-2),sobra=Math.max(0,2-a),extraC=Math.max(0,cr-sobra);let d=v+extraA*v*.5+extraC*v*.25;
     const val=d*D;L.push([`${l}: ${a} adulto${a===1?"":"s"}${cr?` + ${cr} criança${cr>1?"s":""}`:""} × ${D}`,val]);tot+=val;casasP+=a+cr;
     const lp=+(o.limp??170)||0;if(lp){L.push([`Limpeza ${l}`,lp]);tot+=lp}
     if(c.ref){const r=(a+cr*.5)*3*rv*D;L.push([`Refeições ${l}`,r]);tot+=r}}
-  const pag=ad+c7;let grat=0;if(o.grat&&ad>=10){grat=Math.floor(ad/10);const v=grat*dv*D;L.push([`${grat} gratuidade${grat>1?"s":""} (1 a cada 10 pagantes)`,-v]);tot-=v}
+  const adT=ad+BL.reduce((x,b)=>x+b.ad,0),pag=adT+c7+BL.reduce((x,b)=>x+b.c7,0);let grat=0;if(o.grat&&adT>=10){grat=Math.floor(adT/10);const v=grat*dv*D;L.push([`${grat} gratuidade${grat>1?"s":""} (1 a cada 10 pagantes)`,-v]);tot-=v}
   const dv2=Math.max(0,+o.dval||0);if(dv2&&tot>0){const v=Math.min(tot,o.dtipo==="R$"?dv2:tot*dv2/100);L.push([`Desconto${o.dtipo==="R$"?"":` de ${dv2}%`}${o.dmot?` (${o.dmot})`:""}`,-v]);tot-=v}
-  const pes=ad+c7+c6+casasP;return{L,tot,pes,pag,grat,sinal:tot*(+o.sinal||0)/100,D}}
+  const pes=ad+c7+c6+casasP+BL.reduce((x,b)=>x+b.ad+b.c7+b.c6,0);return{L,tot,pes,pag,grat,sinal:tot*(+o.sinal||0)/100,D}}
 function textoOrc(r){const o=orc,per=o.ini&&o.fim?`De ${dBR(o.ini)} a ${dBR(o.fim)}`:"",df=difOrc(r),pg=pagosDe(o.ev);
   return[`*Orçamento · Fazenda da Serra*`,o.grupo?`Grupo: ${o.grupo}`:"",per?`${per} (${r.D} diária${r.D===1?"":"s"})`:`${r.D} diária${r.D===1?"":"s"}`,"",...r.L.map(([l,v])=>`• ${l}: ${v<0?"− ":""}${brl(Math.abs(v))}`),"",`*Total: ${brl(r.tot)}*`,
    r.pes?`Média por pessoa: ${brl(r.tot/r.pes)}`:"",`Sinal de ${o.sinal}% para garantir a data: ${brl(r.sinal)}`,o.ref?"A diária do pavilhão inclui hospedagem, roupa de cama, 3 refeições e toda a estrutura da fazenda.":"",df?"":"Mínimo de 10 pagantes para fechar o evento.",
@@ -1586,8 +1592,11 @@ $("orc-f").addEventListener("input",e=>{const t=e.target;
     if(k==="diarias"&&orc.ini&&+orc.diarias>0){orc.fim=maisDias(orc.ini,+orc.diarias);$("o-fim").value=orc.fim}
     if((k==="ini"||k==="fim")&&orc.ini&&orc.fim){const n=Math.round((new Date(orc.fim)-new Date(orc.ini))/864e5);if(n>0){orc.diarias=n;$("o-diarias").value=n}}
     if(t.type==="checkbox"){abrirOrc();return}calcOrc();if(k==="ev")pagPuxa().then(calcOrc);return}
+  if(t.dataset.bl!==undefined){const b=(orc.blocos||[])[+t.dataset.bl];if(b){b[t.dataset.f]=t.value;calcOrc()}return}
   if(t.dataset.casa){const k="c_"+t.dataset.casa,c=orc[k]=orc[k]||{on:false,ad:2,cr:0,ref:false};c[t.dataset.f]=t.type==="checkbox"?t.checked:t.value;if(t.type==="checkbox")abrirOrc();else calcOrc()}});
-$("orc-f").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.dv){const dv=+b.dataset.dv,an=dv===560;orc.diaria=dv;for(const[k,,v0]of CASAS){const c=orc["c_"+k]=orc["c_"+k]||{on:false,ad:2,cr:0,ref:false};c.v=an?CASAS_AN[k]:dv===480?CASAS_CN[k]:v0;if(dv===480)c.ref=true}if(dv===480){orc.diarias=5;orc.ini="2027-02-05";orc.fim="2027-02-10";orc.limp=170;orc.refv=50}
+$("orc-f").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.bladd!==undefined){orc.blocos=(orc.blocos||[]).concat([{n:"",d:+orc.diarias||2,ad:0,c712:0,c06:0,soz:0}]);abrirOrc();return}
+  if(b.dataset.bldel!==undefined){orc.blocos=(orc.blocos||[]).filter((_,i)=>i!==+b.dataset.bldel);abrirOrc();return}if(b.dataset.dv){const dv=+b.dataset.dv,an=dv===560;orc.diaria=dv;for(const[k,,v0]of CASAS){const c=orc["c_"+k]=orc["c_"+k]||{on:false,ad:2,cr:0,ref:false};c.v=an?CASAS_AN[k]:dv===480?CASAS_CN[k]:v0;if(dv===480)c.ref=true}if(dv===480){orc.diarias=5;orc.ini="2027-02-05";orc.fim="2027-02-10";orc.limp=170;orc.refv=50}
 abrirOrc();toast(an?"Valores de Ano Novo: pavilhão R$ 560 e casas atualizadas":dv===480?"Carnaval: pavilhão R$ 2.400 por pessoa · Loft R$ 6.800 e Chalezinho R$ 6.000 o casal, com alimentação":"Diária de R$ "+dv)}if(b.dataset.dt){orc.dtipo=b.dataset.dt;abrirOrc()}if(b.id==="o-limpa"){orc={...ORC0};abrirOrc()}if(b.id==="o-salvar")salvarOrc(false);if(b.id==="o-copia")salvarOrc(true)});
 /* ---------- Orçamentos salvos ---------- */
 const OABA="ORÇAMENTOS";let osL=(()=>{try{return JSON.parse(localStorage.getItem("orc_salvos")||"[]")}catch{return[]}})(),osQ="",osF="Todos",osNuvem=null;
