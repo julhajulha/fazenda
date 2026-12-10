@@ -1535,13 +1535,14 @@ function abrirOrc(){if(orc.id&&(orc.st==="Fechado"||orc.ev)&&!opcoesES&&typeof m
   <button type="button" class="osalvar" id="o-salvar">${o.id?"Salvar alterações":"Salvar orçamento"}</button><p class="osalvo" id="o-salvo">${o.id?`Editando um orçamento salvo · <button type="button" class="ghost" id="o-copia" style="margin:0;padding:0">salvar como novo</button>`:""}</p>
   <button type="button" class="ghost" id="o-limpa">Começar um orçamento novo</button>`;
   calcOrc()}
+function pvNt(D,dv){return `${D} dia${D===1?"":"s"} · diária por pessoa ${brl(dv)} · pacote por pessoa ${brl(dv*D)}`}
 function contaOrc(){const o=orc,D=+o.diarias||0,dv=+o.diaria||0,rv=+o.refv||50,L=[];let tot=0;
   const ad=+o.ad||0,c7=+o.c712||0,c6=+o.c06||0,soz=Math.min(+o.soz||0,ad);
   const BL=(o.blocos||[]).map((b,i)=>({i,nome:String(b.n||"").trim()||"bloco "+(i+2),D:+b.d||0,ad:+b.ad||0,c7:+b.c712||0,c6:+b.c06||0,soz:Math.min(+b.soz||0,+b.ad||0)})),nb=BL.length;
-  const pav=(ad+c7*.5)*dv*D;if(ad||c7){L.push([`Pavilhão${nb?" · bloco 1":""}: ${ad} adulto${ad===1?"":"s"}${c7?` + ${c7} criança${c7>1?"s":""} (50%)`:""} × ${D} diária${D===1?"":"s"}`,pav]);tot+=pav}
+  const pav=(ad+c7*.5)*dv*D;if(ad||c7){L.push([`Pavilhão${nb?" · bloco 1":""}: ${ad} adulto${ad===1?"":"s"}${c7?` + ${c7} criança${c7>1?"s":""} (50%)`:""} × ${D} diária${D===1?"":"s"}`,pav,pvNt(D,dv)]);tot+=pav}
   if(soz){const v=soz*dv*.5*D;L.push([`Quarto sozinho: ${soz} pessoa${soz>1?"s":""} (+50%)`,v]);tot+=v}
   if(!o.ref&&(ad||c7)){const v=(ad+c7*.5)*3*rv*D;L.push([`Refeições do pavilhão (3 por diária)`,v]);tot+=v}
-  for(const b of BL){if(b.ad||b.c7){const v=(b.ad+b.c7*.5)*dv*b.D;L.push([`Pavilhão · ${b.nome}: ${b.ad} adulto${b.ad===1?"":"s"}${b.c7?` + ${b.c7} criança${b.c7>1?"s":""} (50%)`:""} × ${b.D} diária${b.D===1?"":"s"}`,v]);tot+=v}
+  for(const b of BL){if(b.ad||b.c7){const v=(b.ad+b.c7*.5)*dv*b.D;L.push([`Pavilhão · ${b.nome}: ${b.ad} adulto${b.ad===1?"":"s"}${b.c7?` + ${b.c7} criança${b.c7>1?"s":""} (50%)`:""} × ${b.D} diária${b.D===1?"":"s"}`,v,pvNt(b.D,dv)]);tot+=v}
     if(b.soz){const v=b.soz*dv*.5*b.D;L.push([`Quarto sozinho · ${b.nome}: ${b.soz} pessoa${b.soz>1?"s":""} (+50%)`,v]);tot+=v}
     if(!o.ref&&(b.ad||b.c7)){const v=(b.ad+b.c7*.5)*3*rv*b.D;L.push([`Refeições do pavilhão · ${b.nome} (3 por diária)`,v]);tot+=v}}
   let casasP=0;for(const[k,l,v0]of CASAS){const c=o["c_"+k];if(!c||!c.on)continue;const a=+c.ad||0,cr=+c.cr||0,v=+(c.v??v0)||0;
@@ -1575,7 +1576,7 @@ async function pagPuxa(forcar){if(typeof mcp==="undefined"||!mcp)return;if(!forc
 function pagosDe(ev){if(!ev||!esCache||!esCache.ls)return null;const e=sem(ev).trim();const ls=esCache.ls.filter(x=>x.ev?sem(x.ev).trim()===e:sem(x.desc).includes(e));return{ls,tot:ls.reduce((s,x)=>s+x.v,0)}}
 /* Resumo agrupado por acomodação, com o total de cada uma depois das linhas dela */
 function orcGrupos(L){const casas=CASAS.map(c=>c[1]),gKey=l=>/^(Pavilh|Quarto sozinho|Refeições do pavilh)/i.test(l)?"Pavilhão":casas.find(c=>new RegExp("^("+c+":|(Taxa de l|L)impeza "+c+"$|Refeições "+c+":)").test(l))||"";
-  const gs=[];for(const[l,v]of L){const k=gKey(l);let g=gs.find(x=>x.k===k&&k);if(!g||!k){g={k,ls:[],t:0};gs.push(g)}g.ls.push([l,v]);g.t+=v}
+  const gs=[];for(const[l,v,nt]of L){const k=gKey(l);let g=gs.find(x=>x.k===k&&k);if(!g||!k){g={k,ls:[],t:0};gs.push(g)}g.ls.push([l,v,nt]);g.t+=v}
   const nAc=gs.filter(g=>g.k).length,linha=([l,v,nt])=>`<div class="ol${v<0?" neg":""}"><span>${esc(l)}${nt?`<small style="display:block;color:#5f6661">${esc(nt)}</small>`:""}</span><b>${v<0?"− ":""}${brl(Math.abs(v))}</b></div>`;
   return gs.map(g=>g.ls.map(linha).join("")+(g.k&&(g.ls.length>1||nAc>1)?`<div class="ol osub-t"><span>Total ${esc(g.k)}</span><b>${brl(g.t)}</b></div>`:"")).join("")}
 
@@ -1586,12 +1587,12 @@ async function orcPrint(r){
   const c=document.createElement("canvas"),x=c.getContext("2d");
   const wrap=(t,w,f)=>{x.font=f;const ws=String(t).split(" "),o=[];let l="";for(const p of ws){const n=l?l+" "+p:p;if(x.measureText(n).width>w&&l){o.push(l);l=p}else l=n}if(l)o.push(l);return o};
   const casas=CASAS.map(z=>z[1]),gKey=l=>/^(Pavilh|Quarto sozinho|Refeições do pavilh)/i.test(l)?"Pavilhão":casas.find(z=>new RegExp("^("+z+":|(Taxa de l|L)impeza "+z+"$|Refeições "+z+":)").test(l))||"";
-  const gs=[];for(const[l,v]of r.L){const k=gKey(l);let g=gs.find(z=>z.k===k&&k);if(!g||!k){g={k,ls:[],t:0};gs.push(g)}g.ls.push([l,v]);g.t+=v}
+  const gs=[];for(const[l,v,nt]of r.L){const k=gKey(l);let g=gs.find(z=>z.k===k&&k);if(!g||!k){g={k,ls:[],t:0};gs.push(g)}g.ls.push([l,v,nt]);g.t+=v}
   const nAc=gs.filter(g=>g.k).length,rows=[];
-  for(const g of gs){for(const[l,v]of g.ls)rows.push({t:l,v,neg:v<0});if(g.k&&(g.ls.length>1||nAc>1))rows.push({t:"Total "+g.k,v:g.t,b:true})}
+  for(const g of gs){for(const[l,v,nt]of g.ls)rows.push({t:l,v,neg:v<0,nt});if(g.k&&(g.ls.length>1||nAc>1))rows.push({t:"Total "+g.k,v:g.t,b:true})}
   const vw=300,tw=W-2*P-vw-20;
-  const lay=rows.map(z=>({...z,ls:wrap(z.t,tw,(z.b?"700 ":"400 ")+fs+"px "+sans),vs:(z.neg?"− ":"")+brl(Math.abs(z.v))}));
-  let h=P+40+30;for(const z of lay)h+=z.ls.length*lh+26;
+  const lay=rows.map(z=>({...z,ls:wrap(z.t,tw,(z.b?"700 ":"400 ")+fs+"px "+sans),vs:(z.neg?"− ":"")+brl(Math.abs(z.v)),ns:z.nt?wrap(z.nt,tw,"400 28px "+sans):[]}));
+  let h=P+40+30;for(const z of lay)h+=z.ls.length*lh+z.ns.length*38+26;
   h+=40+110+50+lh+40+P;
   c.width=W;c.height=h;
   x.fillStyle="#e8dcc4";x.fillRect(0,0,W,h);
@@ -1602,7 +1603,7 @@ async function orcPrint(r){
     let yy=y+lh;
     z.ls.forEach((t,i)=>{x.fillStyle=z.b?"#1f3a2e":"#5f6661";x.font=(z.b?"700 ":"400 ")+fs+"px "+sans;x.textAlign="left";x.fillText(t,P,yy+i*lh)});
     x.textAlign="right";x.fillStyle=z.neg?"#b3261e":z.b?"#1f3a2e":"#111";x.font="700 "+fs+"px "+sans;x.fillText(z.vs,W-P,yy);
-    y=yy+(z.ls.length-1)*lh+18;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();y+=8}
+    y=yy+(z.ls.length-1)*lh;z.ns.forEach((t,i)=>{x.fillStyle="#8a908c";x.font="400 28px "+sans;x.textAlign="left";y+=38;x.fillText(t,P,y)});y+=18;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();y+=8}
   x.textAlign="left";y+=100;x.fillStyle="#111";x.font="700 100px "+serif;x.fillText(brl(r.tot),P,y);
   y+=56;x.fillStyle="#5f6661";x.font="400 34px "+sans;x.fillText(r.pes+" pessoa"+(r.pes===1?"":"s"),P,y);
   y+=70;x.fillText("Sinal de "+orc.sinal+"%",P,y);x.textAlign="right";x.fillStyle="#111";x.font="700 36px "+sans;x.fillText(brl(r.sinal),W-P,y);
