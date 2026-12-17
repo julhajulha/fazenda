@@ -432,9 +432,9 @@ body[data-mod=mapa]{--topo:#3f6e3c;--topo-ink:#fff;--topo-sub:#dcebd3;--topo-bt:
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<!-- ABERTURA animada (5 s): homem e cachorro descendo a trilha -->
+<!-- ABERTURA animada (5 s, um toque pula): homem e cachorro descendo a trilha -->
 <style>
-#abertura{--verde:#36573d;--areia:#b2a87f;position:fixed;inset:0;z-index:9999;background:var(--verde);display:grid;place-items:center;transition:opacity .6s ease}
+#abertura{--verde:#36573d;--areia:#b2a87f;position:fixed;inset:0;z-index:9999;cursor:pointer;touch-action:manipulation;background:var(--verde);display:grid;place-items:center;transition:opacity .6s ease}
 #abertura.saindo{opacity:0;pointer-events:none}
 #cena{position:relative;overflow:hidden;width:min(92vw,calc(88vh * 3020 / 3450));aspect-ratio:3020/3450;opacity:0;transition:opacity .4s ease}
 #cena.on{opacity:1}
@@ -573,17 +573,27 @@ function desenha(ms){
   const ordem=est.cao[1]<est.homem[1]?['cao','homem']:['homem','cao'];
   for(const n of ordem){const [x,y,e,a]=est[n]; (n==='homem'?homem:cao)(x,y,e,ms,a);}
 }
-let t0;
+let t0, rodando=false;
+function fim(){                              // encerra a abertura e mostra o menu
+  if(!rodando)return; rodando=false;
+  ab.style.display='none'; ab.classList.remove('saindo');
+  document.dispatchEvent(new Event('abertura-fim'));
+}
 function quadro(agora){
+  if(!rodando)return;
   if(t0===undefined)t0=agora;
   const ms=agora-t0;
   desenha(ms);
   if(ms>=DUR-600 && !ab.classList.contains('saindo')) ab.classList.add('saindo');
-  if(ms<DUR) requestAnimationFrame(quadro);
-  else { ab.style.display='none'; document.dispatchEvent(new Event('abertura-fim')); }
+  if(ms<DUR) requestAnimationFrame(quadro); else fim();
 }
+// um toque/clique em qualquer lugar da abertura pula direto pro menu
+let engole=false;   // o mesmo toque não pode abrir um quadrado do menu por baixo
+ab.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();engole=true;setTimeout(()=>engole=false,700);fim();});
+addEventListener('click',e=>{if(engole){engole=false;e.stopPropagation();e.preventDefault();}},true);
+addEventListener('keydown',e=>{if(rodando&&(e.key==='Escape'||e.key==='Enter'||e.key===' '))fim();});
 function abrir(){
-  t0=undefined; ab.style.display='grid'; ab.classList.remove('saindo'); cena.classList.remove('on');
+  t0=undefined; rodando=true; ab.style.display='grid'; ab.classList.remove('saindo'); cena.classList.remove('on');
   desenha(0); requestAnimationFrame(()=>{cena.classList.add('on');requestAnimationFrame(quadro);});
 }
 const espera=im=>im.complete?Promise.resolve():new Promise(r=>im.onload=im.onerror=r);
