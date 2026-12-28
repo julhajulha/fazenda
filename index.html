@@ -1299,11 +1299,15 @@ async function qdToggle(el){const k=el.dataset.qdK,n=el.dataset.qdN;const atual=
 $("esc-qd").addEventListener("click",e=>{const c=e.target.closest("[data-qd-k]");if(c&&!c.classList.contains("salv"))qdToggle(c)});
 $("esc-qd").addEventListener("keydown",e=>{const c=e.target.closest("[data-qd-k]");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();qdToggle(c)}});
 /* Calendário */
-const TIPOS=[{k:"evento",l:"Eventos",c:"#7986cb"},{k:"consulta",l:"Consultas",c:"#b39ddb"},{k:"conta",l:"Contas e pagamentos",c:"#b5860f"},{k:"aniv",l:"Aniversários",c:"#039be5"},{k:"outro",l:"Outros",c:"#5f6661"}];
+const TIPOS=[{k:"evento",l:"Eventos",c:"#7986cb"},{k:"consulta",l:"Consultas",c:"#b39ddb"},{k:"conta",l:"Contas e pagamentos",c:"#b5860f"},{k:"aniv",l:"Aniversários",c:"#039be5"},{k:"perma",l:"Permacultura",c:"#2e7d4f"},{k:"outro",l:"Outros",c:"#5f6661"}];
 const CORES={"1":"#7986cb","2":"#33b679","3":"#8e24aa","4":"#e67c73","5":"#f6bf26","6":"#f4511e","7":"#039be5","8":"#616161","9":"#3f51b5","10":"#0b8043","11":"#d50000"};
-const tipoEv=e=>/^\s*\[consulta\]/i.test(e.titulo)?"consulta":e.cor==="1"?"evento":(e.cor==="7"||/anivers/i.test(e.titulo))?"aniv":/pagar|aluguel|inss|boleto|conta|imposto/i.test(e.titulo)?"conta":"outro";
-const corEv=e=>{const t=tipoEv(e);return t==="consulta"?"#b39ddb":t==="conta"&&!e.cor?"#b5860f":(CORES[e.cor]||"#1d3a2c")};
-let calMes=new Date();calMes.setDate(1);let calEv=[],calOn=new Set(["evento","consulta","conta","aniv","outro"]),calCache={};
+const tipoEv=e=>e.perma?"perma":/^\s*\[consulta\]/i.test(e.titulo)?"consulta":e.cor==="1"?"evento":(e.cor==="7"||/anivers/i.test(e.titulo))?"aniv":/pagar|aluguel|inss|boleto|conta|imposto/i.test(e.titulo)?"conta":"outro";
+const corEv=e=>{const t=tipoEv(e);if(t==="perma")return"#2e7d4f";return t==="consulta"?"#b39ddb":t==="conta"&&!e.cor?"#b5860f":(CORES[e.cor]||"#1d3a2c")};
+let calMes=new Date();calMes.setDate(1);let calEv=[],calOn=new Set(["evento","consulta","conta","aniv","perma","outro"]),calCache={};
+/* Calendário permacultural: só no app, não vai pro Google Agenda. m = mês (1-12) */
+const PERMA=[{m:7,t:"Colheita de cúrcuma",d:"Lateral da casa do lado."},{m:11,t:"Colheita de cacau",d:"Chinampas e SAF do chalezinho."},{m:12,t:"Colheita de abacaxi",d:"Horta."}];
+function permaEvs(){const a=calMes.getFullYear(),o=[];for(const y of[a-1,a,a+1])for(const p of PERMA){const m=String(p.m).padStart(2,"0"),pr=p.m===12?(y+1)+"-01-01":y+"-"+String(p.m+1).padStart(2,"0")+"-01";o.push({id:"perma-"+y+"-"+m,perma:1,titulo:p.t,ini:y+"-"+m+"-01",fim:pr,diaInteiro:true,desc:p.d,local:"",cor:""})}return o}
+const todosEv=()=>calEv.concat(permaEvs());
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const pd=s=>{const[a,b,c]=s.slice(0,10).split("-").map(Number);return new Date(a,b-1,c)};
 function fimReal(e){const f=pd(e.fim);if(e.diaInteiro)f.setDate(f.getDate()-1);return f}
@@ -1317,7 +1321,7 @@ async function abrirCal(){renderTipos();const ini=new Date(calMes.getFullYear(),
     if($("cal-tit").textContent===cap(MESES[calMes.getMonth()])+" "+calMes.getFullYear()){calEv=calCache[chave];$("cal-st").textContent="";renderCal()}}
   catch(e){$("cal-st").textContent=/Operação desconhecida/.test(e.message||"")?"Falta atualizar o código no Apps Script para ler a agenda.":erroTxt(e)}}
 function renderCal(){const ini=new Date(calMes.getFullYear(),calMes.getMonth(),1);ini.setDate(ini.getDate()-ini.getDay());const hj=ymd(new Date());
-  const evs=calEv.filter(e=>calOn.has(tipoEv(e)));let html=["D","S","T","Q","Q","S","S"].map(d=>`<div class="dow">${d}</div>`).join("");
+  const evs=todosEv().filter(e=>calOn.has(tipoEv(e)));let html=["D","S","T","Q","Q","S","S"].map(d=>`<div class="dow">${d}</div>`).join("");
   for(let i=0;i<42;i++){const d=new Date(ini);d.setDate(d.getDate()+i);const k=ymd(d);
     const doDia=evs.filter(e=>pd(e.ini)<=d&&fimReal(e)>=d).sort((a,b)=>(tipoEv(a)==="evento"?0:1)-(tipoEv(b)==="evento"?0:1));
     html+=`<div class="dia${d.getMonth()!==calMes.getMonth()?" fora":""}${k===hj?" hj":""}" data-d="${k}"><span class="n">${d.getDate()}</span>${doDia.slice(0,3).map(e=>`<span class="ch" style="background:${corEv(e)}" data-ev="${esc(e.id)}">${esc(e.titulo)}</span>`).join("")}${doDia.length>3?`<span class="mais">+${doDia.length-3}</span>`:""}</div>`}
@@ -1326,7 +1330,7 @@ function renderCal(){const ini=new Date(calMes.getFullYear(),calMes.getMonth(),1
   const lista=evs.filter(e=>pd(e.ini)<=m1&&fimReal(e)>=m0).sort((a,b)=>a.ini<b.ini?-1:1);
   $("cal-lista").innerHTML=lista.length?lista.map(e=>{const a=pd(e.ini),f=fimReal(e),mesmo=ymd(a)===ymd(f);
     return`<div class="evl" data-ev="${esc(e.id)}" id="li-${esc(ymd(a))}"><span class="dt">${a.getDate()}<small>${["dom","seg","ter","qua","qui","sex","sáb"][a.getDay()]}</small></span><div><b><i style="background:${corEv(e)}"></i>${esc(e.titulo)}</b><span class="q">${mesmo?(e.diaInteiro?"dia inteiro":e.ini.slice(11)+"–"+e.fim.slice(11)):"até "+f.getDate()+"/"+(f.getMonth()+1)}</span></div></div>`}).join(""):`<p class="vazio">Nada na agenda neste mês.</p>`}
-function abrirEv(id){const e=calEv.find(x=>x.id===id);if(!e)return;const t=TIPOS.find(x=>x.k===tipoEv(e));
+function abrirEv(id){const e=todosEv().find(x=>x.id===id);if(!e)return;const t=TIPOS.find(x=>x.k===tipoEv(e));
   $("ev-tag").textContent=t.l;$("ev-tag").style.background=corEv(e);$("ev-tit").textContent=e.titulo;
   const a=pd(e.ini),f=fimReal(e),fmt=d=>d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();
   $("ev-quando").textContent=ymd(a)===ymd(f)?fmt(a)+(e.diaInteiro?"":" · "+e.ini.slice(11)+" às "+e.fim.slice(11)):fmt(a)+" até "+fmt(f);
@@ -1334,7 +1338,7 @@ function abrirEv(id){const e=calEv.find(x=>x.id===id);if(!e)return;const t=TIPOS
   $("ev-acoes").innerHTML=links.map(u=>`<a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="${esc(u)}">${/spreadsheets/.test(u)?"Abrir planilha do evento":"Abrir link"}</a>`).join("");
   $("ev-dlg").classList.add("on")}
 document.addEventListener("click",e=>{const x=e.target.closest("[data-ev]");if(x&&!$("v-cal").hidden){e.stopPropagation();abrirEv(x.dataset.ev);return}
-  const d=e.target.closest(".dia");if(d&&!$("v-cal").hidden){const l=document.getElementById("li-"+d.dataset.d)||[...document.querySelectorAll(".evl")].find(r=>{const ev=calEv.find(z=>z.id===r.dataset.ev);return ev&&pd(ev.ini)<=pd(d.dataset.d)&&fimReal(ev)>=pd(d.dataset.d)});if(l)l.scrollIntoView({behavior:"smooth",block:"center"})}},true);
+  const d=e.target.closest(".dia");if(d&&!$("v-cal").hidden){const l=document.getElementById("li-"+d.dataset.d)||[...document.querySelectorAll(".evl")].find(r=>{const ev=todosEv().find(z=>z.id===r.dataset.ev);return ev&&pd(ev.ini)<=pd(d.dataset.d)&&fimReal(ev)>=pd(d.dataset.d)});if(l)l.scrollIntoView({behavior:"smooth",block:"center"})}},true);
 $("ev-fechar").addEventListener("click",()=>$("ev-dlg").classList.remove("on"));$("ev-dlg").addEventListener("click",e=>{if(e.target.id==="ev-dlg")$("ev-dlg").classList.remove("on")});
 $("cal-prev").addEventListener("click",()=>{calMes.setMonth(calMes.getMonth()-1);abrirCal()});$("cal-next").addEventListener("click",()=>{calMes.setMonth(calMes.getMonth()+1);abrirCal()});
 $("cal-hoje").addEventListener("click",()=>{calMes=new Date();calMes.setDate(1);abrirCal()});
