@@ -1401,7 +1401,7 @@ function telaHosp(corpo,d){const V=d.valores||[],E=d.estilo||{};
     linhas.push(i)}
   const tot=k=>C[k]>=0?String(T[C[k]]||""):"";
   let h=`<div class="ev-k" style="--x:1"><div><small>Pessoas</small><b>${num(tot("ad"))+num(tot("c7"))+num(tot("c6"))}</b><span>${esc(tot("ad"))} adultos${(k=>k?` · ${k} criança${k>1?"s":""}`:"")(num(tot("c7"))+num(tot("c6")))}</span></div>
-    <div><small>Total cobrado</small><b>${esc(tot("tot"))}</b></div><div><small>Já pago</small><b>${esc(tot("pago"))}</b></div><div class="${num(tot("ap"))>0?"neg":""}"><small>Falta pagar</small><b>${esc(tot("ap"))}</b></div></div>
+    <div><small>Total cobrado</small><b>${esc(tot("tot"))}</b></div><div><small>Já recebido</small><b>${esc(tot("pago"))}</b></div><div class="${num(tot("ap"))>0?"neg":""}"><small>Falta receber</small><b>${esc(tot("ap"))}</b></div></div>
     <div class="tb-top"><input type="search" class="hb" placeholder="Buscar hóspede ou quarto">${vazia>=0?`<button class="btn ok" data-hnova="${vazia}">+ Nova reserva</button>`:""}</div>
     <div class="hc-nova" data-hform="${vazia}" hidden>${vazia>=0?`<div class="hcard aberto"><b>Nova reserva</b><p class="hsub">Preencha e cada campo já salva na planilha.</p><div class="hcs">${campos(vazia)}</div></div>`:""}</div><div class="hl">`;
   for(const i of linhas){const r=V[i],ap=num(g(r,"ap")),semNome=!g(r,"n");
